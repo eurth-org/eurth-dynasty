@@ -14,7 +14,7 @@ const out = (href: string) => ref(href, site.host);
 ---
 
 <Page site={site} {...Astro.props}>
-  <!-- Dynasty's own mark: a small family tree whose founder carries the Eurth yurt. -->
+  <!-- Dynasty's own mark: a gold crown with the Eurth yurt set in it as a ruby. -->
   <Fragment slot="mark" set:html={mark} />
   <slot />
   <ThanksItem slot="thanks" icon={faScroll}>

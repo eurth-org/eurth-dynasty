@@ -33,11 +33,15 @@ Astro needs Node 22.23 or later. On this machine: `export PATH="/opt/homebrew/op
 - Semi-Salic succession: the male line first, then the nearest woman when it fails.
 - A sharing image per tree (a Worker would draw it; ask first, since it leaves "static assets only").
 
+## 28 November 2026: the crown (0.2.1)
+
+- **The mark is a crown** (feedback log, 10): Font Awesome's crown, the one the tree puts beside whoever reigns, in the gold of Governmint's coin and with the coin's darker edge, and the Eurth yurt set in its band as a ruby. Of three yurts tried (pale as on the coin, darker gold, ruby) the ruby is the one that still shows at favicon size. It replaces the small family tree of 0.2.0 in the header, the favicon, the icons and the sharing image.
+
 ## 28 November 2026: up to the handbook of @eurth/style 1.11.0 (0.2.0)
 
 Still waiting for its door. The handbook grew a good deal after Stijn's reviews of Flagwright, Governmint and the starter; this brings Dynasty up to it (issue 1 in this repository lists the points).
 
-- **A mark of its own:** a small family tree whose founder carries the Eurth yurt, with the heir in gold. It stands before the name on every page, and is the favicon, the home-screen icon and the mark on the sharing image.
+- **A mark of its own:** a small family tree whose founder carries the Eurth yurt, with the heir in gold, before the name on every page and as the favicon, the home-screen icon and the mark on the sharing image. (Replaced by the crown in 0.2.1.)
 - **Sections as cards:** the house, the law and the throne are three numbered steps; the tree, the line of succession, What if, "Save & share" and "Export" are cards of their own, each under a heading with an icon.
 - **Random:** a random house of three generations, with a law drawn by lot and now and then a reason for someone to be left out. It asks before it replaces a tree you have worked on, once. Start again and Remove say what they throw away.
 - **"Save & share" and "Export":** the share row with Copy Markdown, the profile's Load and Save and Load GEDCOM in one card; the house as text in the other, Markdown first, then the four wikitext shapes and GEDCOM. The picture's own downloads sit under the picture, and a WebP that a browser can't make is named for what it is.

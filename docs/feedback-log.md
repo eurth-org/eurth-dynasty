@@ -13,3 +13,4 @@ Every numbered point from the reviews, and the release that did it. The releases
 | 7 | Own lines in the footer's "With thanks" (issue 1; handbook, Shell) | 0.2.0 |
 | 8 | line-md icons where something happens or changes (issue 1; handbook, Look) | 0.2.0 |
 | 9 | Wikitext for IIWiki's own templates: Tree chart, Family tree and Ahnentafel (Stijn, 15 November 2026) | 0.2.0 |
+| 10 | The mark should be the yellow crown used in the tree, with the Eurth yurt on it as on Governmint's coin, darker or ruby-red like a gem (Stijn, 28 November 2026) | 0.2.1 |

@@ -20,7 +20,7 @@ export const site = defineSite({
     { href: '/glossary/', label: 'Glossary' },
   ],
   repo: 'https://github.com/eurth-org/eurth-dynasty',
-  ogAlt: 'Dynasty, family trees and who inherits, at dynasty.eurth.org: its mark, a small family tree whose founder carries the Eurth yurt, beside a king, a queen and their two children, the heir ringed.',
+  ogAlt: 'Dynasty, family trees and who inherits, at dynasty.eurth.org: its mark, a gold crown with the Eurth yurt set in it as a ruby, beside a king, a queen and their two children, the heir ringed.',
   // The crown's fanfare is silent until the visitor switches sound on in the footer.
   sound: true,
 });
