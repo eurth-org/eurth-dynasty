@@ -35,7 +35,7 @@ Astro needs Node 22.23 or later. On this machine: `export PATH="/opt/homebrew/op
 
 ## 28 November 2026: the crown (0.2.1)
 
-- **The mark is a crown** (feedback log, 10): Font Awesome's crown, the one the tree puts beside whoever reigns, in the gold of Governmint's coin and with the coin's darker edge, and the Eurth yurt set in its band as a ruby. Of three yurts tried (pale as on the coin, darker gold, ruby) the ruby is the one that still shows at favicon size. It replaces the small family tree of 0.2.0 in the header, the favicon, the icons and the sharing image.
+- **The mark is a crown** (feedback log, 10): Font Awesome's crown, the one the tree puts beside whoever reigns, in the gold of Governmint's coin and with the coin's darker edge, struck with the Eurth yurt in that same darker gold. Three yurts were tried (pale as on the coin, darker gold, ruby red); Stijn chose the darker gold. It replaces the small family tree of 0.2.0 in the header, the favicon, the icons and the sharing image.
 
 ## 28 November 2026: up to the handbook of @eurth/style 1.11.0 (0.2.0)
 
