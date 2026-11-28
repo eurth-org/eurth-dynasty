@@ -1,47 +1,62 @@
 ---
-// The guide: succession explained well, with worked examples the tests check, sources, and the
-// day it was last brought up to date. Search engines get the breadcrumb and the article's date.
+// The guide: succession explained well, with a diagram for every law, worked examples the tests
+// check, sources, and the day it was last brought up to date. The diagrams are drawn at build
+// time by the tool's own code, so they always show what the tree would show.
 import { article, ref, wikipedia } from '@eurth/style/build';
-import Page from '@eurth/style/components/Page.astro';
+import Figure from '@eurth/style/components/Figure.astro';
+import Line from '@eurth/style/components/Line.astro';
+import Note from '@eurth/style/components/Note.astro';
+import PageHead from '@eurth/style/components/PageHead.astro';
+import Toc from '@eurth/style/components/Toc.astro';
+import { lineEdit } from '@eurth/style/line';
 import { site } from '../../eurth.config.mjs';
+import Diagram from '../components/Diagram.astro';
+import Site from '../components/Site.astro';
 import Worked from '../components/Worked.astro';
 import { workedById } from '../content/worked';
+import { DIAGRAM_KEY } from '../dynasty/diagram';
+import { halvard, varenko } from '../dynasty/examples';
+import { encodeTree, LINK_PARAM } from '../dynasty/link';
+import type { Tree } from '../dynasty/model';
 
-const updated = '2026-11-15';
+const updated = '2026-11-28';
 const headline = 'How royal succession works';
-const description = 'Five succession laws explained with worked family trees: primogeniture, the male line, seniority and election, plus regencies, pretenders and how real houses kept their records.';
+const description = 'Five succession laws explained with diagrams and worked family trees: primogeniture, the male line, seniority and election, plus regencies, pretenders and record-keeping.';
 const out = (href: string) => ref(href, site.host);
 const wiki = (title: string) => wikipedia(title, site.host);
+const open = (tree: Tree) => `/?${LINK_PARAM}=${encodeTree(tree)}`;
+const everyone = halvard({ illegitimate: false, renounced: false, out: false, adopted: false });
+const sections = [
+  { id: 'basics', label: 'Three ideas every law shares' },
+  { id: 'absolute', label: 'Absolute primogeniture' },
+  { id: 'male-preference', label: 'Male-preference primogeniture' },
+  { id: 'agnatic', label: 'Agnatic primogeniture' },
+  { id: 'seniority', label: 'Agnatic seniority' },
+  { id: 'elective', label: 'Elective monarchy' },
+  { id: 'left-out', label: 'Who is left out' },
+  { id: 'regencies', label: 'Regencies' },
+  { id: 'pretenders', label: 'Claimants and pretenders' },
+  { id: 'records', label: 'How real houses kept their records' },
+  { id: 'sources', label: 'Sources' },
+];
 ---
 
-<Page site={site} title={headline} description={description} crumbs={[{ name: 'Guide', path: '/guide/' }]} jsonld={[article(site, { headline, path: '/guide/', description, updated })]}>
-  <article class="eu-prose guide">
-    <p class="eu-kicker">Guide</p>
-    <h1>{headline}</h1>
-    <p class="eu-lead">
+<Site title={headline} description={description} crumbs={[{ name: 'Guide', path: '/guide/' }]} jsonld={[article(site, { headline, path: '/guide/', description, updated })]}>
+  <PageHead site={site} kicker="Guide" title={headline} updated={updated}>
+    <Fragment slot="lead">
       A succession law is a rule for answering one question before anyone has to fight over it: when the ruler dies, who is next? Every law here answers it
       differently, and every one has started a war somewhere. Pick the one whose quarrels suit your story.
-    </p>
-    <p>
-      Each law below comes with a worked example: a small invented family, and the line of succession that <a href="/">Dynasty</a> gives for it. Open any of them
-      in the tool and change it. The <a href="/glossary/">glossary</a> has the vocabulary and the <a href="/examples/">examples</a> have six complete houses.
-    </p>
+    </Fragment>
+    <Diagram slot="art" tree={varenko('absolute')} id="head" />
+  </PageHead>
 
-    <nav aria-label="In this guide">
-      <ul>
-        <li><a href="#basics">Three ideas every law shares</a></li>
-        <li><a href="#absolute">Absolute primogeniture</a></li>
-        <li><a href="#male-preference">Male-preference primogeniture</a></li>
-        <li><a href="#agnatic">Agnatic primogeniture</a></li>
-        <li><a href="#seniority">Agnatic seniority</a></li>
-        <li><a href="#elective">Elective monarchy</a></li>
-        <li><a href="#left-out">Who is left out</a></li>
-        <li><a href="#regencies">Regencies</a></li>
-        <li><a href="#pretenders">Claimants and pretenders</a></li>
-        <li><a href="#records">How real houses kept their records</a></li>
-        <li><a href="#sources">Sources</a></li>
-      </ul>
-    </nav>
+  <div class="eu-article">
+    <article class="eu-prose guide">
+    <p>
+      Each law below comes with a diagram and a worked example: a small invented family, and the line of succession that <a href="/">Dynasty</a> gives for it.
+      The <a href="/glossary/">glossary</a> has the vocabulary and the <a href="/examples/">examples</a> have six complete houses.
+    </p>
+    <Note>How to read the diagrams: {DIAGRAM_KEY.charAt(0).toLowerCase() + DIAGRAM_KEY.slice(1)} Every diagram opens in the tree, so you can change it and see for yourself.</Note>
 
     <h2 id="basics">Three ideas every law shares</h2>
     <p>
@@ -152,7 +167,15 @@ const wiki = (title: string) => wikipedia(title, site.host);
       European houses almost never let an adopted child inherit a throne. Rome did little else for a century: Nerva adopted Trajan, who adopted Hadrian, who adopted
       Antoninus Pius, who adopted Marcus Aurelius. Dynasty leaves adopted children out unless you switch that rule off.
     </p>
-    <Worked example={workedById('exclusions')} />
+    <div class="eu-figures">
+      <Figure caption="Every rule on: of Duke Osric's five children, one has a place.">
+        <a href={open(halvard())}><Diagram tree={halvard()} id="rules-on" /></a>
+      </Figure>
+      <Figure caption="Every rule off: everyone is in, in order of birth.">
+        <a href={open(everyone)}><Diagram tree={everyone} id="rules-off" /></a>
+      </Figure>
+    </div>
+    <Worked example={workedById('exclusions')} draw={false} />
     <Worked example={workedById('illegitimacy-off')} draw={false} />
     <Worked example={workedById('renounce-self')} draw={false} />
     <Worked example={workedById('adoption-on')} draw={false} />
@@ -216,12 +239,6 @@ const wiki = (title: string) => wikipedia(title, site.host);
       program read another's work; Dynasty reads and writes it.
     </p>
 
-    <h2>Try it</h2>
-    <p>
-      Open the <a href="/">tree</a>, or start from one of the <a href="/examples/">examples</a>. When your house has an heir, a spare and a grievance, give it a
-      country: <a href="https://eurth.org">Eurth</a> has a world for it to live in.
-    </p>
-
     <h2 id="sources">Sources</h2>
     <ul>
       <li><a href={wiki('Order of succession')}>Order of succession</a>, <a href={wiki('Primogeniture')}>Primogeniture</a> and <a href={wiki('Salic law')}>Salic law</a>, Wikipedia.</li>
@@ -235,26 +252,25 @@ const wiki = (title: string) => wikipedia(title, site.host);
       <li><a href={wiki('Almanach de Gotha')}>Almanach de Gotha</a>, <a href={wiki('Heraldic visitation')}>Heraldic visitation</a> and <a href={wiki('Ahnentafel')}>Ahnentafel</a>, Wikipedia.</li>
       <li><a href={out('https://gedcom.io/specs/')}>The GEDCOM specifications</a>, FamilySearch.</li>
     </ul>
-    <p class="eu-muted">Last updated <time datetime={updated}>15 November 2026</time>.</p>
-  </article>
-</Page>
+    </article>
+    <Toc items={sections} />
+  </div>
+
+  <div class="eu-next">
+    <div class="eu-next-words">
+      <h2>Try it</h2>
+      <p>
+        Open the tree, or start from one of the <a href="/examples/">examples</a>. When your house has an heir, a spare and a grievance, give it a country:
+        <a href="https://eurth.org">Eurth</a> has a world for it to live in.
+      </p>
+    </div>
+    <a class="eu-btn eu-btn--primary" href="/"><Line icon={lineEdit} /> Open the tree</a>
+  </div>
+</Site>
 
 <style>
   /* Headings that a link jumps to stay clear of the top of the window. */
   .guide :is(h2, h3) {
     scroll-margin-top: var(--space-8);
-  }
-
-  /* The contents list: each link is a line of its own, so each is tall enough to press. */
-  .guide nav ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .guide nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--size-target);
   }
 </style>

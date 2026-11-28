@@ -1,0 +1,34 @@
+/* The colours of a drawing set into a page: one class for each token it uses (see paintClasses
+   in src/dynasty/render.ts), so the drawing follows the theme. */
+.dy-f-surface { fill: var(--surface); }
+.dy-f-surface-raised { fill: var(--surface-raised); }
+.dy-f-ink { fill: var(--ink); }
+.dy-f-ink-muted { fill: var(--ink-muted); }
+.dy-f-line-strong { fill: var(--line-strong); }
+.dy-f-accent-text { fill: var(--accent-text); }
+.dy-f-crown { fill: var(--caution-text); }
+.dy-s-surface { stroke: var(--surface); }
+.dy-s-surface-raised { stroke: var(--surface-raised); }
+.dy-s-ink { stroke: var(--ink); }
+.dy-s-ink-muted { stroke: var(--ink-muted); }
+.dy-s-line-strong { stroke: var(--line-strong); }
+.dy-s-accent-text { stroke: var(--accent-text); }
+.dy-s-crown { stroke: var(--caution-text); }
+
+/* A schematic in a page: never wider than its place, never stretched beyond its own size. */
+.dy-diagram {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-3);
+  background: var(--surface);
+}
+
+/* The suite stretches a picture to fill its card. A schematic is drawn at the size it reads
+   best, so it keeps that size and only ever shrinks. */
+.dy-diagram > svg,
+:is(.eu-pagehead-art, .eu-figure-art, .eu-term-art, .eu-tile-art) .dy-diagram > svg {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+}

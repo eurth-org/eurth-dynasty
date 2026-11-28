@@ -2,8 +2,8 @@
 // The tree, and under it what search engines and newcomers both want: what it is, how to use
 // it, and answers to the usual questions (also given to search engines as structured data).
 import { faqPage, webApplication } from '@eurth/style/build';
-import Page from '@eurth/style/components/Page.astro';
 import { site } from '../../eurth.config.mjs';
+import Site from '../components/Site.astro';
 import Maker from '../tool/Maker.svelte';
 
 const faq = [
@@ -22,14 +22,13 @@ const faq = [
   },
   {
     q: 'Can I put it on a wiki?',
-    a: 'Yes. Copy wikitext writes the tree for IIWiki’s Tree chart or Family tree template, one person’s ancestors for the Ahnentafel template, or a plain table that needs no template, each with the line of succession as a numbered list. The picture downloads as SVG, PNG or WebP.',
+    a: 'Yes. The Export card writes the tree for IIWiki’s Tree chart or Family tree template, one person’s ancestors for the Ahnentafel template, or a plain table that needs no template, each with the line of succession as a numbered list. It also writes Markdown for the forum. The picture downloads as SVG, PNG or WebP.',
   },
   { q: 'Does it work offline, and on a phone?', a: 'Yes to both. After the first visit the site keeps a copy of itself on your device and opens without a connection.' },
 ];
 ---
 
-<Page
-  site={site}
+<Site
   jsonld={[
     webApplication(site, {
       featureList: [
@@ -42,6 +41,7 @@ const faq = [
         'GEDCOM import and export',
         'SVG, PNG and WebP downloads',
         'Wikitext for the Tree chart, Family tree and Ahnentafel templates',
+        'Markdown for forums',
       ],
     }),
     faqPage(faq),
@@ -60,10 +60,10 @@ const faq = [
     <section class="eu-prose">
       <h2>How it works</h2>
       <ol>
-        <li>Start from the house on the page, one of the <a href="/examples/">examples</a>, or a clean slate. Pick a person to edit them; add their children and spouses from there.</li>
+        <li>Start from the house on the page, a Random one, one of the <a href="/examples/">examples</a>, or a clean slate. Pick a person to edit them; add their children and spouses from there.</li>
         <li>Choose the succession law and the house rules. The line of succession redraws itself as you go, with the heir marked by a word and a ring.</li>
         <li>Ask “what if”: pick a person and an event, and see who would reign and how the line would change. Make it happen if you like the answer.</li>
-        <li>Copy the link, save the profile file, or take the tree away as a picture, as wikitext or as a GEDCOM file.</li>
+        <li>Copy the link, save the profile file, or take the house away as a picture, as Markdown for the forum, as wikitext or as a GEDCOM file.</li>
       </ol>
       <p>
         New to succession? The <a href="/guide/">guide</a> explains the five laws with worked examples, regencies and pretenders included, and the
@@ -83,9 +83,7 @@ const faq = [
       </dl>
     </section>
   </div>
-
-  <Fragment slot="inspirations">Dynasty takes after the pedigree rolls of the heralds and the Almanach de Gotha, and its sibling tools Flagwright and Governmint.</Fragment>
-</Page>
+</Site>
 
 <style>
   .intro {

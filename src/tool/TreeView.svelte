@@ -11,7 +11,7 @@
   import { tick, untrack } from 'svelte';
   import { neighbours, readingOrder, type Layout } from '../dynasty/layout';
   import type { Tree } from '../dynasty/model';
-  import { cardText, CROWN_PATH, linkPath, type CardText } from '../dynasty/render';
+  import { cardText, CROWN_AT, CROWN_PATH, CROWN_SCALE, linkPath, TAG_AFTER_CROWN, type CardText } from '../dynasty/render';
   import type { Succession } from '../dynasty/succession';
 
   let {
@@ -78,6 +78,15 @@
     }
   }
 
+  /** Brings the reigning person (or the first person) to the middle of the view: for a tree just opened. */
+  export function centre() {
+    if (!viewport) return;
+    const card = layout.cards.find((c) => c.id === succession.reigning) ?? layout.cards[0];
+    if (!card) return;
+    viewport.scrollLeft = (card.x + card.width / 2) * zoom - viewport.clientWidth / 2;
+    viewport.scrollTop = (card.y + card.height / 2) * zoom - viewport.clientHeight / 2;
+  }
+
   // Dragging the background with a mouse moves the view. Touch and the wheel already scroll it.
   let drag: { x: number; y: number; left: number; top: number } | null = null;
   function onpointerdown(event: PointerEvent) {
@@ -115,9 +124,9 @@
       flyer.style.display = 'block';
       const flight = flyer.animate(
         [
-          { transform: `translate(${from.x + 12}px, ${from.y + 9}px) scale(1)` },
-          { transform: `translate(${(from.x + to.x) / 2 + 12}px, ${Math.min(from.y, to.y) - 14}px) scale(1.6)`, offset: 0.5 },
-          { transform: `translate(${to.x + 12}px, ${to.y + 9}px) scale(1)` },
+          { transform: `translate(${from.x + CROWN_AT.x}px, ${from.y + CROWN_AT.y}px) scale(1)` },
+          { transform: `translate(${(from.x + to.x) / 2 + CROWN_AT.x}px, ${Math.min(from.y, to.y) - 14}px) scale(1.6)`, offset: 0.5 },
+          { transform: `translate(${to.x + CROWN_AT.x}px, ${to.y + CROWN_AT.y}px) scale(1)` },
         ],
         { duration: 450, easing: 'ease-in-out' },
       );
@@ -162,7 +171,6 @@
             data-person={card.id}
             role="button"
             tabindex={tabStop === card.id ? 0 : -1}
-            aria-description={text.name.join(' ').endsWith('…') ? text.full : undefined}
             aria-pressed={selected === card.id}
             onclick={() => {
               current = card.id;
@@ -180,16 +188,16 @@
                  what is spoken can't differ. The spaces between them are read as pauses. -->
             <g transform="translate({card.x} {card.y})" clip-path="url(#dy-card-clip)">
               {#if text.reigning}
-                <path class="crown" class:away={arriving === card.id} transform="translate(12 9)" d={CROWN_PATH} aria-hidden="true" />
+                <path class="crown" class:away={arriving === card.id} transform="translate({CROWN_AT.x} {CROWN_AT.y}) scale({CROWN_SCALE})" d={CROWN_PATH} aria-hidden="true" />
               {/if}
-              {#if text.tag}<text class="tag" x={text.reigning ? 34 : 12} y="20">{text.tag}</text>{' '}{/if}
+              {#if text.tag}<text class="tag" x={text.reigning ? TAG_AFTER_CROWN : 12} y="20">{text.tag}</text>{' '}{/if}
               {#each text.name as line, i (i)}<text class="name" x="12" y={42 + i * 18}>{line}</text>{' '}{/each}
               {#if text.dates}<text class="dates" x="12" y={card.height - 11}>{text.dates}</text>{/if}
             </g>
           </g>
         {/if}
       {/each}
-      <g class="flyer" bind:this={flyer} aria-hidden="true"><path class="crown" d={CROWN_PATH} /></g>
+      <g class="flyer" bind:this={flyer} aria-hidden="true"><path class="crown" transform="scale({CROWN_SCALE})" d={CROWN_PATH} /></g>
     </svg>
   {:else}
     <p class="eu-muted empty">Nobody here yet. Add a person to begin.</p>

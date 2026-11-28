@@ -1,0 +1,28 @@
+---
+// Every page of Dynasty: the suite's page, with what is Dynasty's own on all of them: its mark
+// in front of its name, and its lines in the footer's "With thanks".
+import { faFileLines, faScroll } from '@fortawesome/free-solid-svg-icons';
+import { ref } from '@eurth/style/build';
+import Page from '@eurth/style/components/Page.astro';
+import ThanksItem from '@eurth/style/components/ThanksItem.astro';
+import type { ComponentProps } from 'astro/types';
+import { site } from '../../eurth.config.mjs';
+import mark from '../assets/mark.svg?raw';
+
+type Props = Omit<ComponentProps<typeof Page>, 'site'>;
+const out = (href: string) => ref(href, site.host);
+---
+
+<Page site={site} {...Astro.props}>
+  <!-- Dynasty's own mark: a small family tree whose founder carries the Eurth yurt. -->
+  <Fragment slot="mark" set:html={mark} />
+  <slot />
+  <ThanksItem slot="thanks" icon={faScroll}>
+    Dynasty takes after the heralds' pedigree rolls and the <a href={out('https://en.wikipedia.org/wiki/Almanach_de_Gotha')}>Almanach de Gotha</a>, which settled
+    who could marry whom for 180 years.
+  </ThanksItem>
+  <ThanksItem slot="thanks" icon={faFileLines}>
+    It reads and writes <a href={out('https://gedcom.io/')}>GEDCOM</a>, the genealogists' own file format, and writes family trees for the wiki templates that
+    Wikipedia's editors built: Tree chart, Family tree and Ahnentafel.
+  </ThanksItem>
+</Page>

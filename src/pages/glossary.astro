@@ -1,68 +1,70 @@
 ---
-// The glossary: each term has an id to link to, and the whole set is given to search engines
-// as a DefinedTermSet.
+// The glossary: each term a card with an id to link to and, where one helps, a small diagram
+// drawn by the tool's own code. The whole set is given to search engines as a DefinedTermSet.
 import { definedTermSet } from '@eurth/style/build';
-import Page from '@eurth/style/components/Page.astro';
+import PageHead from '@eurth/style/components/PageHead.astro';
 import { site } from '../../eurth.config.mjs';
+import Diagram from '../components/Diagram.astro';
+import Site from '../components/Site.astro';
 import { glossary, termById } from '../content/glossary';
+import { pictures } from '../content/pictures';
+import { DIAGRAM_KEY } from '../dynasty/diagram';
+import { encodeTree, LINK_PARAM } from '../dynasty/link';
 
 const title = 'Glossary of succession and genealogy terms';
+const open = (id: string) => `/?${LINK_PARAM}=${encodeTree(pictures[id]!)}`;
 ---
 
-<Page
-  site={site}
+<Site
   title={title}
   description={`${glossary.length} words of royal succession and family trees, explained in a sentence or two each: from abdication and agnate to tanistry and usurper.`}
   crumbs={[{ name: 'Glossary', path: '/glossary/' }]}
   jsonld={[definedTermSet(site, { name: title, path: '/glossary/', terms: glossary.map(({ id, term, definition }) => ({ id, term, definition })) })]}
 >
-  <article class="eu-prose">
-    <p class="eu-kicker">Glossary</p>
-    <h1>{title}</h1>
-    <p class="eu-lead">
+  <PageHead site={site} kicker="Glossary" title={title}>
+    <Fragment slot="lead">
       The words of crowns and family trees, in a sentence or two each. The <a href="/guide/">guide</a> shows how they fit together, the
       <a href="/examples/">examples</a> show them at work, and the <a href="/">tree</a> is where you use them.
-    </p>
-    <dl>
-      {
-        glossary.map((entry) => (
-          <>
-            <dt id={entry.id}>{entry.term}</dt>
-            <dd>
-              {entry.definition}
-              {entry.see?.length ? (
-                <span class="see">
-                  {' '}
-                  See also{' '}
-                  {entry.see.map((id, i) => (
-                    <>
-                      {i > 0 && (i === entry.see!.length - 1 ? ' and ' : ', ')}
-                      <a href={`#${id}`}>{termById(id)!.term.toLowerCase()}</a>
-                    </>
-                  ))}
-                  .
-                </span>
-              ) : null}
-            </dd>
-          </>
-        ))
-      }
-    </dl>
-  </article>
-</Page>
+    </Fragment>
+    <Diagram slot="art" tree={pictures['cadet-branch']!} id="head" />
+  </PageHead>
+  <p class="eu-help key">How to read the pictures: {DIAGRAM_KEY.charAt(0).toLowerCase() + DIAGRAM_KEY.slice(1)} Each one opens in the tree.</p>
+  <dl class="eu-terms">
+    {
+      glossary.map((entry) => (
+        <div class="eu-term" id={entry.id}>
+          <dt>{entry.term}</dt>
+          <dd>
+            {pictures[entry.id] && (
+              <div class="eu-term-art">
+                <a href={open(entry.id)}>
+                  <Diagram tree={pictures[entry.id]!} id={`term-${entry.id}`} />
+                </a>
+              </div>
+            )}
+            <span>{entry.definition}</span>
+            {entry.see?.length ? (
+              <span class="eu-muted see">
+                {' '}
+                See also{' '}
+                {entry.see.map((id, i) => (
+                  <>
+                    {i > 0 && (i === entry.see!.length - 1 ? ' and ' : ', ')}
+                    <a href={`#${id}`}>{termById(id)!.term.toLowerCase()}</a>
+                  </>
+                ))}
+                .
+              </span>
+            ) : null}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</Site>
 
 <style>
-  dt {
-    margin-top: var(--space-4);
-    font: var(--type-heading);
-    scroll-margin-top: var(--space-16);
-  }
-
-  dd {
-    margin: var(--space-1) 0 0;
-  }
-
-  .see {
-    color: var(--ink-muted);
+  .key {
+    margin: 0 0 var(--space-4);
   }
 </style>

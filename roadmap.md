@@ -6,9 +6,11 @@ Three parts: what comes next, what each release added (newest first), and what's
 
 ## Where to pick up
 
-**15 November 2026.** Dynasty is built and waiting for its door. Everything in the brief is in; one point is under "Waiting on Stijn". `npm run check`, `npm run build`, `npm test` (262 tests, the suite's checks included) and `npm run axe` (five pages, both themes, no findings) pass, and CI is green on GitHub, Lighthouse included. Nothing is deployed, and nothing will be until the launch workflow runs.
+**28 November 2026.** Dynasty is built, brought up to the handbook of @eurth/style 1.11.0, and waiting for its door. `npm run check` (pages and components), `npm run build`, `npm test` (290 tests, the suite's own checks and its "Adopted" checks included), `npm run axe` (five pages, both themes, no findings) and `npm run smoke` all pass. A build made for the door's time (`EURTH_BUILD_TIME=2026-12-15T00:00:00+01:00`) passes too. Nothing is deployed, and nothing will be until the launch workflow runs.
 
-Astro needs Node 22.23 or later; on this machine that is `/opt/homebrew/bin/node` (26), so put `/opt/homebrew/bin` first on the PATH.
+Before picking this up again: `git pull` and `npm ci` (the nightly run moves the lockfile), then read `node_modules/@eurth/style/roadmap.md` and `HANDBOOK.md` for what has changed since 1.11.0. The handbook moved from 1.0.0 to 1.11.0 in eight days and added duties for every tool; it may again.
+
+Astro needs Node 22.23 or later. On this machine: `export PATH="/opt/homebrew/opt/node@26/bin:$PATH"`.
 
 ## Next
 
@@ -20,8 +22,7 @@ Astro needs Node 22.23 or later; on this machine that is `/opt/homebrew/bin/node
 
 - **The launch.** The launch workflow starts at 22:30 UTC on 14 December, builds, waits for `LAUNCH_AT` and deploys. If it hasn't started by 22:45 UTC, start it by hand. Afterwards, delete `.github/workflows/launch.yml`.
 - **The wiki templates, on IIWiki itself.** The Tree chart, Family tree and Ahnentafel exports follow Wikipedia's templates of those names, tile for tile, and the tests check that every line joins up. IIWiki refuses automated requests, so nobody has yet pasted one into an IIWiki page: do that once with an example house, and say if a parameter (`summary`, `boxstyle_`, `collapsed`) is spelt differently there.
-- **A look by eye.** The tool was tried in a browser by script (every control, every download, the profile file and GEDCOM out and back), but not looked at on a phone, and the crown's flight was not watched. Worth five minutes with `npm run preview`.
-- **The crown.** The crown beside "Reigning" is the mock-up's own drawing. The handbook asks for Font Awesome icons; swap it for Font Awesome's crown if the two should match.
+- **A look by eye.** The pages were looked at as screenshots at desktop width, and measured at phone width (no sideways scrolling). The crown's flight has still not been watched, and nobody has used the tool on a real phone. Worth five minutes with `npm run preview`.
 
 ### After launch
 
@@ -31,6 +32,20 @@ Astro needs Node 22.23 or later; on this machine that is `/opt/homebrew/bin/node
 - More than one set of parents for a person (by birth and by adoption), as GEDCOM allows.
 - Semi-Salic succession: the male line first, then the nearest woman when it fails.
 - A sharing image per tree (a Worker would draw it; ask first, since it leaves "static assets only").
+
+## 28 November 2026: up to the handbook of @eurth/style 1.11.0 (0.2.0)
+
+Still waiting for its door. The handbook grew a good deal after Stijn's reviews of Flagwright, Governmint and the starter; this brings Dynasty up to it (issue 1 in this repository lists the points).
+
+- **A mark of its own:** a small family tree whose founder carries the Eurth yurt, with the heir in gold. It stands before the name on every page, and is the favicon, the home-screen icon and the mark on the sharing image.
+- **Sections as cards:** the house, the law and the throne are three numbered steps; the tree, the line of succession, What if, "Save & share" and "Export" are cards of their own, each under a heading with an icon.
+- **Random:** a random house of three generations, with a law drawn by lot and now and then a reason for someone to be left out. It asks before it replaces a tree you have worked on, once. Start again and Remove say what they throw away.
+- **"Save & share" and "Export":** the share row with Copy Markdown, the profile's Load and Save and Load GEDCOM in one card; the house as text in the other, Markdown first, then the four wikitext shapes and GEDCOM. The picture's own downloads sit under the picture, and a WebP that a browser can't make is named for what it is.
+- **Markdown:** who reigns, the line of succession as a table, who is left out, the whole house, and the link that brings the tree back.
+- **Diagrams:** a schematic drawing in the genealogists' convention (a square for a man, a circle for a woman, a crown, numbers for the line, a ring round the heir, a cross for no place, a dagger for the dead). It is what the guide, the glossary and the examples now show.
+- **Written pages on the shared parts:** the guide has a contents list, a diagram for every law, two side by side for the house rules, and a closing block; the glossary is cards, fourteen of them with a diagram; the examples are a gallery of tiles. Every picture opens in the tree.
+- **The crown** is Font Awesome's, as the handbook asks, in the tree, the diagrams and the downloads.
+- **Smaller:** a person's link out can be followed from the editor; a tree just opened is centred on whoever reigns; own lines in the footer's "With thanks"; animated line icons on downloads, notes and the toolbar; `npm run check` now runs svelte-check, which found a variable named `state` shadowing Svelte's own; `npm run smoke`.
 
 ## 15 November 2026: built, waiting for its door (0.1.0)
 

@@ -5,6 +5,7 @@
  *
  * Whatever a person typed (names, titles, the house) is escaped before it goes in.
  */
+import { faCrown } from '@fortawesome/free-solid-svg-icons';
 import { describeTree, ordinal } from './describe';
 import { CARD_HEIGHT, CARD_WIDTH, layoutTree, type Card, type Layout } from './layout';
 import { displayName, indexTree, isDead, lawNames, yearOf, type Person, type Tree, type TreeIndex } from './model';
@@ -55,8 +56,15 @@ export const TALL_CARD_HEIGHT = 90;
 export const HEADING_HEIGHT = 84;
 const NAME_CHARS = 23;
 
-/** A crown, 16 by 12, as on the mock-up. */
-export const CROWN_PATH = 'M1 11L2 3L5.5 6.5L8 1L10.5 6.5L14 3L15 11Z';
+/**
+ * The crown beside "Reigning": Font Awesome's (CC BY 4.0, credited in the footer with the rest
+ * of its icons). It is drawn 576 by 512; at this scale it is 18 by 16.
+ */
+export const CROWN_PATH = String(faCrown.icon[4]);
+export const CROWN_SCALE = 16 / 512;
+/** Where the crown sits on a card, from the card's corner, and where the tag starts beside it. */
+export const CROWN_AT = { x: 12, y: 7 };
+export const TAG_AFTER_CROWN = 36;
 
 export const escapeXml = (text: string): string =>
   text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
@@ -173,8 +181,8 @@ function cardSvg(card: Card, text: CardText, paint: Paint): string {
   const inner: string[] = [];
   let tagX = 12;
   if (text.reigning) {
-    inner.push(`<path transform="translate(12 9)" d="${CROWN_PATH}"${paint({ fill: 'crown' })}/>`);
-    tagX = 34;
+    inner.push(`<path transform="translate(${CROWN_AT.x} ${CROWN_AT.y}) scale(${CROWN_SCALE})" d="${CROWN_PATH}"${paint({ fill: 'crown' })}/>`);
+    tagX = TAG_AFTER_CROWN;
   }
   if (text.tag) {
     inner.push(`<text x="${tagX}" y="20" font-family="${SANS}" font-size="13" font-weight="700"${paint({ fill: text.reigning || text.place !== undefined ? 'accentText' : 'inkMuted' })}>${escapeXml(text.tag)}</text>`);

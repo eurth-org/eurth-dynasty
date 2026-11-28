@@ -31,6 +31,8 @@ export interface LayoutOptions {
   spouseGap?: number;
   siblingGap?: number;
   margin?: number;
+  /** The space between rows, where the lines to the children run. */
+  rowGap?: number;
   /**
    * Start the line from one known parent at the middle of their card. The picture starts it
    * off-centre, so it can't be read as one line with a drop to a child straight below; on the
@@ -195,6 +197,9 @@ export function layoutTree(tree: Tree, options: LayoutOptions = {}): Layout {
   const spouseGap = options.spouseGap ?? SPOUSE_GAP;
   const siblingGap = options.siblingGap ?? SIBLING_GAP;
   const margin = options.margin ?? MARGIN;
+  const rowGap = options.rowGap ?? ROW_GAP;
+  // The levels at which lines run across, between two rows: the same shares of the gap whatever its size.
+  const lanes = rowGap / ROW_GAP;
   const snap = options.snap;
   // On a grid, positions are rounded onto it: down for where a row of children starts (so the row
   // still fits its band), to the nearest line for a couple (then held inside the band).
@@ -292,7 +297,7 @@ export function layoutTree(tree: Tree, options: LayoutOptions = {}): Layout {
       unitLeft = Math.min(Math.max(near(middle - unitWidth / 2), left), left + node.width - unitWidth);
     }
     node.members.forEach((id, i) => {
-      cards.set(id, { id, x: Math.round(unitLeft + i * (W + spouseGap)), y: margin + node.row * (H + ROW_GAP), width: W, height: H, row: node.row });
+      cards.set(id, { id, x: Math.round(unitLeft + i * (W + spouseGap)), y: margin + node.row * (H + rowGap), width: W, height: H, row: node.row });
     });
   };
   // Each node's anchor is the member its parents' line comes down to.
@@ -316,7 +321,7 @@ export function layoutTree(tree: Tree, options: LayoutOptions = {}): Layout {
   };
   const draw = (node: Node): void => {
     const position = new Map(node.members.map((id, i) => [id, i]));
-    const bottom = margin + node.row * (H + ROW_GAP) + H;
+    const bottom = margin + node.row * (H + rowGap) + H;
     let lane = 0;
     let bracket = 0;
     for (const group of node.groups) {
@@ -330,7 +335,7 @@ export function layoutTree(tree: Tree, options: LayoutOptions = {}): Layout {
           origin = [(l.x + W + r.x) / 2, y];
         } else {
           // Partners with someone between them: the line dips under the cards in between.
-          const y = bottom + 8 + 8 * Math.min(bracket++, 2);
+          const y = bottom + (8 + 8 * Math.min(bracket++, 2)) * lanes;
           links.push({ kind: 'marriage', union: u.id, points: [[l.x + W - 16, bottom], [l.x + W - 16, y], [r.x + 16, y], [r.x + 16, bottom]] });
           origin = [(l.x + W - 16 + r.x + 16) / 2, y];
         }
@@ -340,7 +345,7 @@ export function layoutTree(tree: Tree, options: LayoutOptions = {}): Layout {
         origin = [card.x + (options.centreLoneParent ? W / 2 : W / 4), bottom];
       }
       if (!group.kids.length && !group.cross.length) continue;
-      const busY = bottom + 30 + 10 * Math.min(lane++, 4);
+      const busY = bottom + (30 + 10 * Math.min(lane++, 4)) * lanes;
 
       if (group.kids.length) {
         const tops = group.kids.map((id) => cards.get(id)!);
@@ -354,7 +359,7 @@ export function layoutTree(tree: Tree, options: LayoutOptions = {}): Layout {
       for (const id of group.cross) {
         const card = cards.get(id)!;
         const x = card.x + W / 2;
-        const y = busY + 5;
+        const y = busY + 5 * lanes;
         const end: Point = card.y >= y ? [x, card.y] : [x, card.y + H];
         links.push({ kind: 'cross', child: id, ...dash(id), ...(group.union === undefined ? {} : { union: group.union }), points: [origin, [origin[0], y], [x, y], end] });
       }
@@ -369,7 +374,7 @@ export function layoutTree(tree: Tree, options: LayoutOptions = {}): Layout {
   const ordered = tree.people.map((p) => cards.get(p.id)!).filter(Boolean);
   return {
     width: Math.round(Math.max(...all.map((card) => card.x + card.width)) + margin),
-    height: margin * 2 + rows * H + (rows - 1) * ROW_GAP,
+    height: margin * 2 + rows * H + (rows - 1) * rowGap,
     rows,
     cards: ordered,
     links: links.map((link) => ({ ...link, points: link.points.map(([x, y]) => [Math.round(x * 2) / 2, Math.round(y * 2) / 2] as Point) })),

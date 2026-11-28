@@ -1,15 +1,16 @@
 ---
-// One of the guide's worked examples: what it shows, the tree, and the line the tool gives.
-// The data is src/content/worked.ts, which the tests run the engine over, so the page can't
-// claim a line the tool wouldn't produce.
+// One of the guide's worked examples: what it shows, the family as a diagram, and the line the
+// tool gives. The data is src/content/worked.ts, which the tests run the engine over, so the
+// page can't claim a line the tool wouldn't produce.
+import Figure from '@eurth/style/components/Figure.astro';
 import type { Worked } from '../content/worked';
-import { withThe } from '../dynasty/describe';
 import { encodeTree, LINK_PARAM } from '../dynasty/link';
-import TreeFigure from './TreeFigure.astro';
+import { lawNames } from '../dynasty/model';
+import Diagram from './Diagram.astro';
 
 interface Props {
   example: Worked;
-  /** Leave the drawing out, for a variation on a tree already shown. */
+  /** Leave the drawing out, for a variation on a family already shown. */
   draw?: boolean;
 }
 
@@ -22,9 +23,11 @@ const href = `/?${LINK_PARAM}=${encodeTree(example.tree)}`;
   <p>{example.text}</p>
   {
     draw && (
-      <TreeFigure tree={example.tree} id={`tree-${example.id}`} label={`Family tree of ${withThe(example.tree.house)}: ${example.title}`}>
-        {example.tree.house}, {example.tree.realm}. The heir is ringed; a dashed line leads to a child who was adopted or born outside marriage.
-      </TreeFigure>
+      <Figure caption={`The ${example.tree.house}, ${example.tree.realm}, under ${lawNames[example.tree.law].toLowerCase()}.`}>
+        <a href={href}>
+          <Diagram tree={example.tree} id={`diagram-${example.id}`} />
+        </a>
+      </Figure>
     )
   }
   <p class="eu-label">The line of succession</p>
@@ -45,7 +48,7 @@ const href = `/?${LINK_PARAM}=${encodeTree(example.tree)}`;
       </>
     )
   }
-  <p><a href={href}>Open this tree in Dynasty</a></p>
+  <p><a href={href}>Open “{example.title}” in the tree</a></p>
 </section>
 
 <style>

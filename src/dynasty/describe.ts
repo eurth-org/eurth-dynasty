@@ -140,12 +140,15 @@ export function describeTree(tree: Tree, succession: Succession = lineOfSuccessi
   return parts.join(' ');
 }
 
-/** One paragraph for the profile file, 600 characters at most. */
-export function summarise(tree: Tree, succession: Succession = lineOfSuccession(tree), index: TreeIndex = indexTree(tree)): string {
-  const name = (id: string | undefined): string => displayName(id === undefined ? undefined : index.person.get(id));
-  const house = tree.house ? withThe(tree.house) : 'The house';
+/**
+ * One paragraph for the profile file, 600 characters at most.
+ * @param written how to write what a person typed (names, the house, the realm); Markdown passes its escaping
+ */
+export function summarise(tree: Tree, succession: Succession = lineOfSuccession(tree), index: TreeIndex = indexTree(tree), written: (text: string) => string = (text) => text): string {
+  const name = (id: string | undefined): string => written(displayName(id === undefined ? undefined : index.person.get(id)));
+  const house = tree.house ? written(withThe(tree.house)) : 'The house';
   const subject = house.charAt(0).toUpperCase() + house.slice(1);
-  const parts = [`${subject}${tree.realm ? ` reigns over ${realmWithThe(tree.realm)}` : ' reigns'} under ${lawNames[tree.law].toLowerCase()}.`];
+  const parts = [`${subject}${tree.realm ? ` reigns over ${written(realmWithThe(tree.realm))}` : ' reigns'} under ${lawNames[tree.law].toLowerCase()}.`];
   if (succession.reigning !== undefined) {
     const after = succession.line.slice(1, 3).map((place) => name(place.id));
     parts.push(

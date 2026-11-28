@@ -3,7 +3,7 @@ import { describeLine, describeTree, lifeText, ordinal, realmWithThe, rulesText,
 import { examples, halvard, lesnia, makeTree, person, union, varenko } from '../src/dynasty/examples';
 import { CARD_HEIGHT, CARD_WIDTH, layoutTree, neighbours, readingOrder, SPOUSE_GAP, type Layout } from '../src/dynasty/layout';
 import { cleanTree, indexTree, type Tree } from '../src/dynasty/model';
-import { cardText, drawingLayout, escapeXml, needsTallCards, paintClasses, palettes, TALL_CARD_HEIGHT, treeSvg, wrapName } from '../src/dynasty/render';
+import { cardText, CROWN_PATH, drawingLayout, escapeXml, needsTallCards, paintClasses, palettes, TALL_CARD_HEIGHT, treeSvg, wrapName } from '../src/dynasty/render';
 import { lineOfSuccession } from '../src/dynasty/succession';
 
 const card = (layout: Layout, id: string) => layout.cards.find((c) => c.id === id)!;
@@ -338,7 +338,7 @@ describe('the drawing', () => {
     expect(svg).toContain('>Heir</text>');
     expect(svg).toContain('>Reigning since 1988</text>');
     expect((svg.match(/stroke-width="3"/g) ?? []).length).toBe(1);
-    expect((svg.match(/d="M1 11L2 3/g) ?? []).length).toBe(1);
+    expect(svg.split(CROWN_PATH).length - 1).toBe(1);
     expect(svg).toContain('House of Varenko');
     expect(svg).toContain('Kingdom of Ostaril · Absolute primogeniture');
   });

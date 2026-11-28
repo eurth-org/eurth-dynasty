@@ -4,7 +4,8 @@
    * what they have done about the succession. Each field writes a new tree through `commit`
    * when it is left, so a half-typed date never reaches the line of succession.
    */
-  import { faBaby, faCheck, faCrown, faRing, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons';
+  import { faBaby, faCheck, faCrown, faRing, faTrashCan, faUserPen, faXmark } from '@fortawesome/free-solid-svg-icons';
+  import { ref } from '@eurth/style';
   import Icon from '@eurth/style/components/Icon.svelte';
   import { addChild, addSpouse, marry, removePerson, removeUnion, setParents, updateHouse, updatePerson, updateUnion } from '../dynasty/edit';
   import { cleanDate, cleanLink, displayName, indexTree, isDead, MAX_LINK, MAX_NAME, MAX_NOTES, MAX_TITLE, type Person, type Tree, type Union } from '../dynasty/model';
@@ -24,6 +25,8 @@
     onclose: () => void;
   } = $props();
 
+  // On the server there is no address yet; the link is only followed in a browser.
+  const host = typeof location === 'undefined' ? '' : location.host;
   const index = $derived(indexTree(tree));
   const person = $derived(index.person.get(id));
   const name = $derived(displayName(person));
@@ -113,7 +116,7 @@
 {#if person}
   <section class="eu-card editor" aria-labelledby="editor-title">
     <div class="eu-row top">
-      <h3 id="editor-title">{name}</h3>
+      <h2 class="eu-card-title" id="editor-title"><Icon icon={faUserPen} /> {name}</h2>
       <button type="button" class="eu-btn eu-btn--icon close" aria-label="Close the editor" data-tip="Close" onclick={onclose}><Icon icon={faXmark} /></button>
     </div>
 
@@ -326,6 +329,10 @@
       />
       {#if errors.link}<span class="eu-error" id="link-error">{errors.link}</span>{/if}
     </label>
+    {#if person.link}
+      <!-- A link someone typed: https only (cleanLink saw to that), opened in a new tab, and marked as coming from here. -->
+      <p class="out"><a href={ref(person.link, host)} target="_blank" rel="noopener">Open {name}’s page <span class="eu-visually-hidden">(opens in a new tab)</span></a></p>
+    {/if}
 
     <div class="eu-row">
       <button type="button" class="eu-btn" data-click="bounce" onclick={child}><Icon icon={faBaby} /> Add a child</button>
@@ -334,7 +341,9 @@
           <Icon icon={faCrown} /> Put on the throne
         </button>
       {/if}
-      <button type="button" class="eu-btn" data-click="swing-left" onclick={remove}><Icon icon={faTrashCan} /> Remove {person.name || 'this person'}</button>
+      <button type="button" class="eu-btn eu-btn--risky" data-click="swing-left" data-tip="Takes them out of the tree, and their marriages with them. Undo brings them back." onclick={remove}>
+        <Icon icon={faTrashCan} /> Remove {person.name || 'this person'}
+      </button>
     </div>
   </section>
 {/if}
@@ -347,10 +356,6 @@
 
   .top {
     justify-content: space-between;
-  }
-
-  h3 {
-    font: var(--type-subtitle);
   }
 
   .fields {
@@ -394,7 +399,8 @@
     margin: 0;
   }
 
-  .none {
+  .none,
+  .out {
     margin: 0;
   }
 
