@@ -8,6 +8,8 @@ Three parts: what comes next, what each release added (newest first), and what's
 
 **28 November 2026.** Dynasty is built, brought up to the handbook of @eurth/style 1.11.0, and waiting for its door. `npm run check` (pages and components), `npm run build`, `npm test` (290 tests, the suite's own checks and its "Adopted" checks included), `npm run axe` (five pages, both themes, no findings) and `npm run smoke` all pass. A build made for the door's time (`EURTH_BUILD_TIME=2026-12-15T00:00:00+01:00`) passes too. Nothing is deployed, and nothing will be until the launch workflow runs.
 
+**2 December 2026.** On @eurth/style 1.15.1, with its About text written (0.2.2). The same five commands pass: check, build, test (290 tests), axe (five pages, both themes, no findings) and smoke. Only the About text was done; the rest of what the handbook added between 1.11.0 and 1.15.1 has not been gone through.
+
 Before picking this up again: `git pull` and `npm ci` (the nightly run moves the lockfile), then read `node_modules/@eurth/style/roadmap.md` and `HANDBOOK.md` for what has changed since 1.11.0. The handbook moved from 1.0.0 to 1.11.0 in eight days and added duties for every tool; it may again.
 
 Astro needs Node 22.23 or later. On this machine: `export PATH="/opt/homebrew/opt/node@26/bin:$PATH"`.
@@ -32,6 +34,11 @@ Astro needs Node 22.23 or later. On this machine: `export PATH="/opt/homebrew/op
 - More than one set of parents for a person (by birth and by adoption), as GEDCOM allows.
 - Semi-Salic succession: the male line first, then the nearest woman when it fails.
 - A sharing image per tree (a Worker would draw it; ask first, since it leaves "static assets only").
+
+## 2 December 2026: About, in its own words (0.2.2)
+
+- **What Dynasty does, said by Dynasty** (feedback log, 11): @eurth/style 1.15.0 gives every page an About window (the About pill, the "?" button on the name's line, the ? key). Until now Dynasty's search description stood in there. `about` in `eurth.config.mjs` now says it in two paragraphs: what you draw and what comes back, then how to begin and what you can take away.
+- **No `keys`:** Dynasty has no keyboard shortcuts of its own. The arrow keys, Home, End, Enter and Space in the tree act only while a person in it has focus, so they are the tree's own keyboard operation, not shortcuts; the line under the tree still explains them.
 
 ## 28 November 2026: the crown (0.2.1)
 

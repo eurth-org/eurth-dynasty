@@ -14,3 +14,4 @@ Every numbered point from the reviews, and the release that did it. The releases
 | 8 | line-md icons where something happens or changes (issue 1; handbook, Look) | 0.2.0 |
 | 9 | Wikitext for IIWiki's own templates: Tree chart, Family tree and Ahnentafel (Stijn, 15 November 2026) | 0.2.0 |
 | 10 | The mark should be the yellow crown used in the tree, with the Eurth yurt on it as on Governmint's coin, darker or ruby-red like a gem; of the three, the darker gold (Stijn, 28 November 2026) | 0.2.1 |
+| 11 | The tool says what it does in its own words, in the About window that @eurth/style 1.15.0 puts on every page: “Can you orchestrate each tool writing its own description?” (Stijn, 2 December 2026; handbook, Shell) | 0.2.2 |

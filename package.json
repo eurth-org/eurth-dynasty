@@ -1,7 +1,7 @@
 {
   "name": "eurth-dynasty",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "description": "Dynasty: a free online family tree and succession maker for worldbuilders, by Eurth. Static Astro site with a Svelte tool, on Cloudflare Workers.",
   "license": "Apache-2.0",
