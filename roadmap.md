@@ -16,6 +16,7 @@ Astro needs Node 22.23 or later. On this machine: `export PATH="/opt/homebrew/op
 
 ## Next
 
+- **The launch holds its own door (5 December 2026).** GitHub starts scheduled runs hours late, so `launch.yml` is now scheduled every half hour from noon on 13 December to noon on 15 December, and the suite's doorkeeper (`@eurth/style` 1.16.0) lets the first run that arrives hold the door and open it at 00:00 on the minute. Nothing to do by hand on the night. Still to do once: a rehearsal, `gh workflow run launch.yml -f rehearsal=+4`, which walks the whole path with a pretend door and deploys nothing.
 ### Waiting on Stijn
 
 - **The profile schema.** @eurth/profile describes `dynasty` as names only (house, law, monarch, heir, succession), and the handbook asks sections to stay small. The brief asks for the whole tree in the file, so Dynasty keeps it under keys of its own in its section (`people`, `relations`, `rules`, `reigning`, `founder`, `picks`, `lawId`, `realm`, `format`), which the schema allows. To propose to @eurth/profile, so that the schema describes them; or to be told to do it differently.
