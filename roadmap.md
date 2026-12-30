@@ -17,7 +17,7 @@ Astro needs Node 22.23 or later. On this machine: `export PATH="/opt/homebrew/op
 ### Waiting on Stijn
 
 - **The profile schema.** @eurth/profile describes `dynasty` as names only (house, law, monarch, heir, succession), and the handbook asks sections to stay small. The brief asks for the whole tree in the file, so Dynasty keeps it under keys of its own in its section (`people`, `relations`, `rules`, `reigning`, `founder`, `picks`, `lawId`, `realm`, `format`), which the schema allows. Proposing them to @eurth/profile was put to Stijn, who said not now (28 November 2026).
-- **What the shared layouts lack, for eurth-style.** Moving onto them (0.3.0) left four small things that are still Dynasty's own. They are to be raised in eurth-org/eurth-style, which is Stijn's to ask for:
+- **What the shared layouts lack.** Moving onto them (0.3.0) left four small things that are still Dynasty's own. They are raised in [eurth-org/eurth-style#18](https://github.com/eurth-org/eurth-style/issues/18) (30 December 2026); the first and third are also in Seats' issue 9 there. When the suite answers one, take Dynasty's own rule or markup out:
   - A glossary term's picture can't be a link. Dynasty's small diagrams used to open in the tree; in `GlossaryPage` they are pictures only.
   - The `before` slot of `GlossaryPage` and `GalleryPage` leaves no room under what is put in it. Dynasty's line on how to read the pictures has one rule of its own for that (`.dy-key` in `src/styles/drawing.css`).
   - There is no class for several short fields side by side in a card, as many as fit. The person editor keeps one grid rule (`.fields` in `src/tool/PersonEditor.svelte`).
