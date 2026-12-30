@@ -12,14 +12,17 @@ interface Props {
   example: Worked;
   /** Leave the drawing out, for a variation on a family already shown. */
   draw?: boolean;
+  /** An id for the card, where the tool's "How it works" link lands on the example itself. */
+  id?: string;
 }
 
-const { example, draw = true } = Astro.props;
+const { example, draw = true, id } = Astro.props;
 const href = `/?${LINK_PARAM}=${encodeTree(example.tree)}`;
 ---
 
-<section class="eu-card eu-card--outline worked" aria-labelledby={`worked-${example.id}`}>
-  <h3 id={`worked-${example.id}`}><span class="eu-kicker">Worked example</span> {example.title}</h3>
+<section id={id} class="eu-card eu-card--outline" aria-labelledby={`worked-${example.id}`}>
+  <p class="eu-kicker">Worked example</p>
+  <h3 id={`worked-${example.id}`}>{example.title}</h3>
   <p>{example.text}</p>
   {
     draw && (
@@ -50,23 +53,3 @@ const href = `/?${LINK_PARAM}=${encodeTree(example.tree)}`;
   }
   <p><a href={href}>Open “{example.title}” in the tree</a></p>
 </section>
-
-<style>
-  .worked {
-    max-width: none;
-    margin: var(--space-6) 0;
-  }
-
-  h3 {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    font: var(--type-heading);
-  }
-
-  ol,
-  ul,
-  p {
-    margin: 0;
-  }
-</style>

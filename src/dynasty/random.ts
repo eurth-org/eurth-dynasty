@@ -3,7 +3,7 @@
  * a law drawn by lot, and now and then a reason for someone to be left out, so the line is
  * worth a look. Small enough to fit in a link.
  */
-import { cleanTree, defaultExclusions, laws, type Law, type Person, type Tree, type Union } from './model';
+import { cleanTree, defaultExclusions, firstSex, lawsInOrder, onlySex, type Law, type Person, type Tree, type Union } from './model';
 import { lineOfSuccession } from './succession';
 
 const HOUSES = ['Aldermark', 'Brenwick', 'Castellan', 'Dravenholt', 'Esterling', 'Farrowmere', 'Galdric', 'Hollenbeck', 'Ivarsen', 'Kestrelmoor', 'Lorimar', 'Morvane', 'Norrowby', 'Ostrander', 'Penhallow', 'Quillon', 'Ravensward', 'Solvang', 'Tarnhelm', 'Ulverscroft', 'Valemont', 'Westmarch'];
@@ -106,10 +106,14 @@ function roll(random: () => number): Tree {
   if (flaw && children.length > 2 && chance(0.5)) people.find((p) => p.id === children[1])!.renounced = 'line';
 
   // Whoever is first in line of the founders' children reigns, under the law drawn.
-  const law: Law = pick(laws.filter((l) => l !== 'elective'));
-  const reigning = (law === 'absolute' ? children : [...children.filter((id) => people.find((p) => p.id === id)!.sex === 'm'), ...children.filter((id) => people.find((p) => p.id === id)!.sex !== 'm')]).find((id) => {
+  const law: Law = pick(lawsInOrder.filter((l) => l !== 'elective'));
+  const first = firstSex(law);
+  const only = onlySex(law);
+  const sexOf = (id: string) => people.find((p) => p.id === id)!.sex;
+  const inOrder = first === undefined ? children : [...children.filter((id) => sexOf(id) === first), ...children.filter((id) => sexOf(id) !== first)];
+  const reigning = inOrder.find((id) => {
     const p = people.find((q) => q.id === id)!;
-    return !p.renounced && !unions.some((u) => u.out && (u.a === id || u.b === id)) && (law === 'absolute' || law === 'male-preference' || p.sex === 'm');
+    return !p.renounced && !unions.some((u) => u.out && (u.a === id || u.b === id)) && (only === undefined || p.sex === only);
   });
   if (reigning) {
     const monarch = people.find((p) => p.id === reigning)!;

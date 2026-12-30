@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { examples, halvard, lesnia, makeTree, person, union, varenko } from '../src/dynasty/examples';
+import { examples, halvard, ilvane, lesnia, makeTree, person, union, varenko } from '../src/dynasty/examples';
 import { cleanTree } from '../src/dynasty/model';
 import { checkTree, GRANDPARENT_TOAST, ownAncestors, ownGrandparents } from '../src/dynasty/validate';
 import { applyEvent, eventKinds, eventLabel, eventPeople, whatIf } from '../src/dynasty/whatif';
@@ -16,13 +16,28 @@ describe('what if, on the House of Varenko', () => {
     expect(result.headline).toBe('Princess Ilsa succeeds King Teomir II.');
     expect(result.details).toEqual([
       'The new heir is Maelin.',
-      'Under male-preference primogeniture, Prince Vanko would reign instead.',
-      'Under agnatic primogeniture, Prince Vanko would reign instead.',
-      'Under agnatic seniority, Prince Radan would reign instead.',
+      'Under male-preference primogeniture and agnatic primogeniture, Prince Vanko would reign instead.',
+      'Under female-preference primogeniture, absolute seniority and female-preference seniority, Princess Dobra would reign instead.',
+      'Under male-preference seniority and agnatic seniority, Prince Radan would reign instead.',
     ]);
     expect(ids(result.after.line)).toEqual(['maelin', 'teo', 'vanko', 'aris', 'kosti', 'dobra', 'milan', 'radan', 'luka', 'neda']);
     // The tree that was asked about is left as it was.
     expect(tree).toEqual(varenko());
+  });
+
+  it('says nothing of a law of one line only when the founder is not of that line', () => {
+    // Teomir I founded Varenko, so the laws of the female line have no answer to give.
+    const king = whatIf(varenko(), { person: 'teomir2', kind: 'dies' });
+    expect(king.otherLaws.map((other) => other.law)).not.toContain('enatic');
+    expect(king.details.join(' ')).not.toMatch(/matrilineal/);
+    // Oriel I founded Ilvane, so there the laws of the male line stay silent.
+    const queen = whatIf(ilvane(), { person: 'sabeth', kind: 'dies' });
+    expect(queen.headline).toBe('Princess Enna succeeds Queen Sabeth II.');
+    expect(queen.details).toEqual([
+      'The new heir is Lady Isaure.',
+      'Under male-preference primogeniture and male-preference seniority, Prince Corwin would reign instead.',
+      'Under absolute seniority, female-preference seniority and matrilineal seniority, Princess Liora would reign instead.',
+    ]);
   });
 
   it('the king abdicates: the same heir reigns, and he takes no place in the line', () => {
@@ -46,7 +61,7 @@ describe('what if, on the House of Varenko', () => {
     expect(result.tree.reigning).toBe('teomir2');
     expect(result.headline).toBe('Maelin becomes the heir.');
     expect(ids(result.after.line).slice(0, 3)).toEqual(['maelin', 'teo', 'vanko']);
-    expect(result.details).toContain('Under male-preference primogeniture, the heir would be Prince Vanko.');
+    expect(result.details).toContain('Under male-preference primogeniture and agnatic primogeniture, the heir would be Prince Vanko.');
   });
 
   it('the heir renounces: she and her children leave the line', () => {

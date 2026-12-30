@@ -23,12 +23,29 @@
   background: var(--surface);
 }
 
+/* The same for a schematic handed to a layout as data (a glossary term, a gallery tile): the
+   layout puts it in a span of its own, so the span plays the part of .dy-diagram. */
+:is(.eu-term-art, .eu-tile-art) > span[role='img'] {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-3);
+  background: var(--surface);
+}
+
 /* The suite stretches a picture to fill its card. A schematic is drawn at the size it reads
    best, so it keeps that size and only ever shrinks. */
 .dy-diagram > svg,
-:is(.eu-pagehead-art, .eu-figure-art, .eu-term-art, .eu-tile-art) .dy-diagram > svg {
+:is(.eu-pagehead-art, .eu-figure-art, .eu-term-art, .eu-tile-art) .dy-diagram > svg,
+:is(.eu-term-art, .eu-tile-art) > span[role='img'] > svg {
   display: block;
   width: auto;
   max-width: 100%;
   height: auto;
+}
+
+/* The line that says how to read the pictures, over a glossary's or a gallery's cards. The
+   layouts' "before" slot leaves no room under what is put in it (noted in roadmap.md for
+   eurth-style); when it does, this rule goes. */
+.dy-key {
+  margin-bottom: var(--space-4);
 }

@@ -8,24 +8,133 @@
 
 export type Sex = 'm' | 'f' | 'x';
 
-export const laws = ['absolute', 'male-preference', 'agnatic', 'seniority', 'elective'] as const;
+/**
+ * The laws, in the order they are stored: a link carries a law as its number in this list, so new
+ * laws are only ever added at the end. For the order to show them in, see lawsInOrder.
+ */
+export const laws = [
+  'absolute',
+  'male-preference',
+  'agnatic',
+  'seniority',
+  'elective',
+  'female-preference',
+  'enatic',
+  'absolute-seniority',
+  'male-preference-seniority',
+  'female-preference-seniority',
+  'enatic-seniority',
+] as const;
 export type Law = (typeof laws)[number];
+
+/** How the crown passes: down one branch at a time, a whole generation at a time, or by choice. */
+export const orders = ['primogeniture', 'seniority', 'elective'] as const;
+export type Order = (typeof orders)[number];
+
+/** How sons and daughters stand: alike, one before the other, or one line only. */
+export const preferences = ['alike', 'sons-first', 'daughters-first', 'male-line', 'female-line'] as const;
+export type Preference = (typeof preferences)[number];
+
+/**
+ * Every law is two choices: how the crown passes, and how sons and daughters stand. Under an
+ * elective law the second choice does nothing.
+ */
+export const lawParts: Record<Law, { order: Order; preference: Preference }> = {
+  absolute: { order: 'primogeniture', preference: 'alike' },
+  'male-preference': { order: 'primogeniture', preference: 'sons-first' },
+  'female-preference': { order: 'primogeniture', preference: 'daughters-first' },
+  agnatic: { order: 'primogeniture', preference: 'male-line' },
+  enatic: { order: 'primogeniture', preference: 'female-line' },
+  'absolute-seniority': { order: 'seniority', preference: 'alike' },
+  'male-preference-seniority': { order: 'seniority', preference: 'sons-first' },
+  'female-preference-seniority': { order: 'seniority', preference: 'daughters-first' },
+  seniority: { order: 'seniority', preference: 'male-line' },
+  'enatic-seniority': { order: 'seniority', preference: 'female-line' },
+  elective: { order: 'elective', preference: 'alike' },
+};
+
+/** The laws in the order to show them: primogeniture, then seniority, then elective. */
+export const lawsInOrder: Law[] = [
+  'absolute',
+  'male-preference',
+  'female-preference',
+  'agnatic',
+  'enatic',
+  'absolute-seniority',
+  'male-preference-seniority',
+  'female-preference-seniority',
+  'seniority',
+  'enatic-seniority',
+  'elective',
+];
+
+/** The law that two choices make. Under an elective order the preference is ignored. */
+export function lawOf(order: Order, preference: Preference): Law {
+  if (order === 'elective') return 'elective';
+  return lawsInOrder.find((law) => lawParts[law].order === order && lawParts[law].preference === preference) ?? 'absolute';
+}
+
+/** The one sex a law admits, if it admits only one. */
+export const onlySex = (law: Law): 'm' | 'f' | undefined => {
+  const { order, preference } = lawParts[law];
+  if (order === 'elective') return undefined;
+  return preference === 'male-line' ? 'm' : preference === 'female-line' ? 'f' : undefined;
+};
+
+/** The sex a law puts first among brothers and sisters, if it puts one first. */
+export const firstSex = (law: Law): 'm' | 'f' | undefined => {
+  const { order, preference } = lawParts[law];
+  if (order === 'elective' || preference === 'alike') return undefined;
+  return preference === 'sons-first' || preference === 'male-line' ? 'm' : 'f';
+};
 
 export const lawNames: Record<Law, string> = {
   absolute: 'Absolute primogeniture',
   'male-preference': 'Male-preference primogeniture',
+  'female-preference': 'Female-preference primogeniture',
   agnatic: 'Agnatic primogeniture',
+  enatic: 'Matrilineal primogeniture',
+  'absolute-seniority': 'Absolute seniority',
+  'male-preference-seniority': 'Male-preference seniority',
+  'female-preference-seniority': 'Female-preference seniority',
   seniority: 'Agnatic seniority',
+  'enatic-seniority': 'Matrilineal seniority',
   elective: 'Elective monarchy',
 };
 
 /** One line on each law, for the controls. */
 export const lawHints: Record<Law, string> = {
   absolute: 'The eldest child inherits, daughter or son.',
-  'male-preference': 'Sons before daughters; a daughter inherits when she has no brothers.',
+  'male-preference': 'Sons before daughters; a daughter inherits when she has no brothers. Also called cognatic primogeniture.',
+  'female-preference': 'Daughters before sons; a son inherits when he has no sisters.',
   agnatic: 'Men in the male line only.',
+  enatic: 'Women in the female line only. Also called enatic or uterine primogeniture.',
+  'absolute-seniority': 'The oldest generation first, women and men alike: brothers and sisters before children.',
+  'male-preference-seniority': 'The oldest generation first, and within it men before women.',
+  'female-preference-seniority': 'The oldest generation first, and within it women before men.',
   seniority: 'Men in the male line, brothers before sons.',
+  'enatic-seniority': 'Women in the female line, sisters before daughters.',
   elective: 'No one inherits: you pick the candidates, in order.',
+};
+
+export const orderNames: Record<Order, string> = {
+  primogeniture: 'Primogeniture',
+  seniority: 'Seniority',
+  elective: 'Elective',
+};
+
+export const orderHints: Record<Order, string> = {
+  primogeniture: 'Down one branch at a time: the eldest child, then that child’s children.',
+  seniority: 'A whole generation at a time: brothers and sisters before children.',
+  elective: 'Nobody inherits: you pick the candidates.',
+};
+
+export const preferenceNames: Record<Preference, string> = {
+  alike: 'Alike',
+  'sons-first': 'Sons first',
+  'daughters-first': 'Daughters first',
+  'male-line': 'Male line only',
+  'female-line': 'Female line only',
 };
 
 /** A year ("1958", "-120"), a year and month ("1958-03") or a full date ("1958-03-12"). */

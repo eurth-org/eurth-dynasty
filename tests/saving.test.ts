@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { examples, halvard, lesnia, makeTree, person, varenko } from '../src/dynasty/examples';
+import { examples, halvard, ilvane, lesnia, makeTree, person, varenko } from '../src/dynasty/examples';
 import { decodeTree, encodeTree, fitsInLink, LINK_PARAM, MAX_STATE, packTree, treeFromSearch, treeLink, unpackTree, withPlainIds } from '../src/dynasty/link';
-import { cleanTree, type Tree } from '../src/dynasty/model';
+import { cleanTree, laws, type Tree } from '../src/dynasty/model';
 import { fromSection, hasTree, toSection, TREE_FORMAT } from '../src/dynasty/profile';
 import { lineOfSuccession } from '../src/dynasty/succession';
 
@@ -11,6 +11,21 @@ const names = (tree: Tree): string[] => {
 };
 
 describe('the link', () => {
+  it('carries every law, the newer ones too', () => {
+    for (const law of laws) {
+      const tree = law === 'elective' ? varenko('elective') : ilvane(law);
+      expect(decodeTree(encodeTree(tree))!.law, law).toBe(law);
+    }
+  });
+
+  it('still reads the law of a link made before there were eleven', () => {
+    const packed = packTree(varenko('seniority')) as unknown[];
+    expect(packed[2]).toBe(3);
+    expect(unpackTree(packed)!.law).toBe('seniority');
+    expect(unpackTree([...packed.slice(0, 2), 4, ...packed.slice(3)])!.law).toBe('elective');
+    expect(unpackTree([...packed.slice(0, 2), 6, ...packed.slice(3)])!.law).toBe('enatic');
+  });
+
   it('brings every example back as it was', () => {
     for (const example of examples) {
       const back = decodeTree(encodeTree(example.tree));

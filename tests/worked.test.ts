@@ -50,7 +50,7 @@ describe('the glossary', () => {
 
   it('explains every law the tool offers', () => {
     const ids = new Set(glossary.map((entry) => entry.id));
-    for (const id of ['absolute-primogeniture', 'male-preference-primogeniture', 'agnatic-primogeniture', 'agnatic-seniority', 'elective-monarchy', 'representation', 'renunciation', 'morganatic-marriage', 'legitimacy', 'adoption']) {
+    for (const id of ['absolute-primogeniture', 'male-preference-primogeniture', 'female-preference-primogeniture', 'agnatic-primogeniture', 'matrilineal-primogeniture', 'cognatic-primogeniture', 'seniority', 'agnatic-seniority', 'elective-monarchy', 'representation', 'renunciation', 'morganatic-marriage', 'legitimacy', 'adoption']) {
       expect(ids.has(id), id).toBe(true);
     }
   });

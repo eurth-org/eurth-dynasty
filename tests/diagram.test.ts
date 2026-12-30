@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { glossary } from '../src/content/glossary';
 import { pictures } from '../src/content/pictures';
-import { DIAGRAM_KEY, diagramLayout, diagramSvg, NODE } from '../src/dynasty/diagram';
+import { diagramArt } from '../src/content/art';
+import { DIAGRAM_KEY, diagramAlt, diagramLayout, diagramSvg, diagramTitle, NODE } from '../src/dynasty/diagram';
+import { ilvane } from '../src/dynasty/examples';
 import { examples, halvard, varenko } from '../src/dynasty/examples';
 import { cleanTree, displayName, indexTree } from '../src/dynasty/model';
 import { CROWN_PATH, paintClasses, palettes } from '../src/dynasty/render';
@@ -68,6 +70,24 @@ describe('the schematic', () => {
   it('copes with nobody, and says how to read it', () => {
     expect(diagramSvg(cleanTree({}))).toContain('<desc id="dynasty-diagram-desc">An empty family tree.</desc>');
     expect(DIAGRAM_KEY).toMatch(/^Squares are men, circles women\./);
+  });
+});
+
+describe('a schematic handed to a page layout as a picture', () => {
+  it('says in words what it shows: its title, then who is in it', () => {
+    expect(diagramTitle(varenko('seniority'))).toBe('The House of Varenko under agnatic seniority, as a diagram');
+    const alt = diagramAlt(ilvane());
+    expect(alt.startsWith('The House of Ilvane under matrilineal primogeniture, as a diagram. Family tree of the House of Ilvane')).toBe(true);
+    expect(alt).not.toMatch(/[<>]|undefined/);
+  });
+
+  it('is the drawing in the theme’s classes, with ids of its own and the words beside it', () => {
+    const art = diagramArt(halvard(), 'example-halvard');
+    if (!('svg' in art)) throw new Error('a schematic is drawn into the page, not linked');
+    expect(art.svg).toContain('aria-labelledby="example-halvard-title example-halvard-desc"');
+    expect(art.svg).toContain('class="dy-');
+    expect(art.svg).not.toMatch(/fill="#/);
+    expect(art.alt).toBe(diagramAlt(halvard()));
   });
 });
 

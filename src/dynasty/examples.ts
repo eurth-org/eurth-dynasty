@@ -41,7 +41,7 @@ export interface Example {
 
 /**
  * The House of Varenko, Kingdom of Ostaril: three generations below the old king, with a
- * daughter born first. The guide runs this one family through all five laws.
+ * daughter born first. The guide runs this one family through the laws a king can reign under.
  */
 export function varenko(law: Law = 'absolute'): Tree {
   return makeTree({
@@ -209,6 +209,51 @@ export function tamar(): Tree {
 }
 
 /**
+ * The House of Ilvane, Queendom of Maristead: a house of queens. The guide runs it through the
+ * laws that put daughters first or keep to the female line; by default it is matrilineal
+ * primogeniture, under which the Queen's son and his daughter have no place.
+ */
+export function ilvane(law: Law = 'enatic'): Tree {
+  return makeTree({
+    house: 'House of Ilvane',
+    realm: 'Queendom of Maristead',
+    law,
+    reigning: 'sabeth',
+    founder: 'oriel',
+    people: [
+      person('oriel', 'Queen', 'Oriel I', 'f', '1924', { died: '1992', reignFrom: '1950', reignTo: '1992' }),
+      person('dain', 'Prince', 'Dain', 'm', '1920', { died: '1985', notes: 'Prince consort.' }),
+      person('sabeth', 'Queen', 'Sabeth II', 'f', '1949', { union: 'i1', reignFrom: '1992' }),
+      person('halric', 'Prince', 'Halric', 'm', '1947', { notes: 'Prince consort.' }),
+      person('liora', 'Princess', 'Liora', 'f', '1952', { union: 'i1' }),
+      person('garran', 'Lord', 'Garran', 'm', '1950'),
+      person('corwin', 'Prince', 'Corwin', 'm', '1955', { union: 'i1' }),
+      person('elsbet', 'Lady', 'Elsbet', 'f', '1957'),
+      person('meriel', 'Princess', 'Meriel', 'f', '1958', { union: 'i1' }),
+      person('enna', 'Princess', 'Enna', 'f', '1975', { union: 'i2' }),
+      person('wystan', 'Lord', 'Wystan', 'm', '1973'),
+      person('joren', 'Prince', 'Joren', 'm', '1978', { union: 'i2' }),
+      person('calla', 'Lady', 'Calla', 'f', '1980'),
+      person('tamsin', 'Princess', 'Tamsin', 'f', '1981', { union: 'i2' }),
+      person('aveline', 'Lady', 'Aveline', 'f', '1979', { union: 'i3' }),
+      person('rhys', 'Lord', 'Rhys', 'm', '1982', { union: 'i3' }),
+      person('odette', 'Lady', 'Odette', 'f', '1985', { union: 'i4' }),
+      person('isaure', 'Lady', 'Isaure', 'f', '2002', { union: 'i5' }),
+      person('bevan', 'Lord', 'Bevan', 'm', '2005', { union: 'i5' }),
+      person('nessa', 'Lady', 'Nessa', 'f', '2007', { union: 'i6' }),
+    ],
+    unions: [
+      union('i1', 'oriel', 'dain', '1947'),
+      union('i2', 'sabeth', 'halric', '1973'),
+      union('i3', 'liora', 'garran', '1977'),
+      union('i4', 'corwin', 'elsbet', '1983'),
+      union('i5', 'enna', 'wystan', '2000'),
+      union('i6', 'joren', 'calla', '2005'),
+    ],
+  });
+}
+
+/**
  * The Crown of Lesnia: an elective monarchy. The Diet has ranked three candidates, and the late
  * king's eldest son is not the first of them.
  */
@@ -250,6 +295,11 @@ export const examples: Example[] = [
     id: 'rothmere',
     blurb: 'Agnatic primogeniture: the Grand Duke has only daughters, so his nephew is the heir.',
     tree: rothmere(),
+  },
+  {
+    id: 'ilvane',
+    blurb: 'Matrilineal primogeniture: a house of queens, where the Queen’s son and his daughter have no place.',
+    tree: ilvane(),
   },
   {
     id: 'tamar',

@@ -10,6 +10,9 @@ const king = (extra = {}) => person('king', 'King', 'Aldo II', 'm', '1950', { re
 const ada = (extra = {}) => person('ada', 'Princess', 'Ada', 'f', '1975', { parent: 'king', ...extra });
 const ben = (extra = {}) => person('ben', 'Prince', 'Ben', 'm', '1978', { parent: 'king', ...extra });
 const bram = (extra = {}) => person('bram', 'Prince', 'Bram', 'm', '1953', { parent: 'old', ...extra });
+const oldQueen = (extra = {}) => person('oldQueen', 'Queen', 'Una I', 'f', '1920', { died: '1990', reignFrom: '1950', reignTo: '1990', ...extra });
+const queen = (extra = {}) => person('queen', 'Queen', 'Una II', 'f', '1950', { reignFrom: '1990', ...extra });
+const cal = (extra = {}) => person('cal', 'Prince', 'Cal', 'm', '1972', { parent: 'queen', ...extra });
 const house = { house: 'House of Example', realm: 'Kingdom of Somewhere' };
 
 /** The glossary's pictures, by the id of the term each one shows. */
@@ -18,6 +21,21 @@ export const pictures: Record<string, Tree> = {
   'male-preference-primogeniture': makeTree({ ...house, law: 'male-preference', reigning: 'king', people: [king(), ada(), ben()] }),
   'agnatic-primogeniture': makeTree({ ...house, law: 'agnatic', reigning: 'king', founder: 'old', people: [old(), king({ parent: 'old' }), bram(), ada()] }),
   'agnatic-seniority': makeTree({ ...house, law: 'seniority', reigning: 'king', founder: 'old', people: [old(), king({ parent: 'old' }), bram(), ben()] }),
+  'female-preference-primogeniture': makeTree({ ...house, law: 'female-preference', reigning: 'queen', people: [queen(), cal(), ada({ parent: 'queen' })] }),
+  'matrilineal-primogeniture': makeTree({
+    ...house,
+    law: 'enatic',
+    reigning: 'queen',
+    founder: 'oldQueen',
+    people: [oldQueen(), queen({ parent: 'oldQueen' }), person('bram', 'Prince', 'Bram', 'm', '1953', { parent: 'oldQueen' }), cal(), ada({ parent: 'queen' })],
+  }),
+  seniority: makeTree({
+    ...house,
+    law: 'absolute-seniority',
+    reigning: 'king',
+    founder: 'old',
+    people: [old(), king({ parent: 'old' }), person('cora', 'Princess', 'Cora', 'f', '1953', { parent: 'old' }), ada()],
+  }),
   representation: makeTree({
     ...house,
     reigning: 'king',

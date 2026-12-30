@@ -7,7 +7,7 @@
  * over, but their children keep the place their parent would have had: that is what
  * "representation" means, and every hereditary law here uses it.
  */
-import { ancestorsOf, descendantsOf, displayName, indexTree, isDead, type Law, type Person, type Tree, type TreeIndex } from './model';
+import { ancestorsOf, descendantsOf, displayName, firstSex, indexTree, isDead, lawParts, onlySex, type Law, type Person, type Tree, type TreeIndex } from './model';
 
 /** Why someone descended from the founder has no place in the line. */
 export type Why =
@@ -18,6 +18,7 @@ export type Why =
   | 'illegitimate'
   | 'adopted'
   | 'female'
+  | 'male'
   | 'sex-unknown';
 
 export interface Excluded {
@@ -60,12 +61,11 @@ interface Cut {
   at: string;
 }
 
-const agnatic = (law: Law): boolean => law === 'agnatic' || law === 'seniority';
-
 /**
  * The founder when none is set: the reigning person's most distant ancestor in the tree (the one
- * who reigned, then a man under the agnatic laws, then whoever was added first). With no reigning
- * person, the parentless person with the most descendants.
+ * who reigned, then a man under the laws of the male line or a woman under those of the female
+ * line, then whoever was added first). With no reigning person, the parentless person with the
+ * most descendants.
  */
 export function defaultFounder(tree: Tree, index: TreeIndex = indexTree(tree)): string | undefined {
   if (tree.reigning !== undefined && index.person.has(tree.reigning)) {
@@ -83,9 +83,10 @@ export function defaultFounder(tree: Tree, index: TreeIndex = indexTree(tree)): 
       layer = next;
     }
     const roots = [...depth.keys()].filter((id) => index.parents(id).length === 0);
+    const only = onlySex(tree.law);
     const score = (id: string): number[] => {
       const p = index.person.get(id)!;
-      return [depth.get(id) ?? 0, p.reignFrom !== undefined ? 1 : 0, agnatic(tree.law) && p.sex === 'm' ? 1 : 0, -(index.position.get(id) ?? 0)];
+      return [depth.get(id) ?? 0, p.reignFrom !== undefined ? 1 : 0, only !== undefined && p.sex === only ? 1 : 0, -(index.position.get(id) ?? 0)];
     };
     return roots.sort((x, y) => compare(score(y), score(x)))[0] ?? tree.reigning;
   }
@@ -113,9 +114,11 @@ const compare = (x: number[], y: number[]): number => {
 /** The children of a person in the order the law looks at them. */
 function inOrder(index: TreeIndex, parent: string, law: Law): Person[] {
   const children = index.children(parent);
-  if (law === 'absolute' || law === 'elective') return children;
-  // Sons first. Under the agnatic laws the daughters are still walked, to say why they have no place.
-  return [...children.filter((c) => c.sex === 'm'), ...children.filter((c) => c.sex !== 'm')];
+  const first = firstSex(law);
+  if (first === undefined) return children;
+  // Sons first, or daughters first. Under the laws of one line only, the others are still walked,
+  // to say why they have no place.
+  return [...children.filter((c) => c.sex === first), ...children.filter((c) => c.sex !== first)];
 }
 
 /**
@@ -132,7 +135,13 @@ export function lineOfSuccession(tree: Tree): Succession {
   if (founder === undefined) return { ...base, line: [], excluded: [], candidates: [] };
 
   const ex = tree.exclude;
-  const male = agnatic(tree.law);
+  const only = onlySex(tree.law);
+  /** What the law itself holds against a person's sex, when it admits only one. */
+  const bySex = (p: Person): Why | undefined => {
+    if (only === undefined || p.sex === only) return undefined;
+    if (p.sex === 'x') return 'sex-unknown';
+    return p.sex === 'f' ? 'female' : 'male';
+  };
   const placed: Place[] = [];
   const reasons = new Map<string, Excluded>();
   const open = new Set<string>();
@@ -143,9 +152,7 @@ export function lineOfSuccession(tree: Tree): Succession {
     if (p.abdicated) return 'abdicated';
     if (ex.renounced && p.renounced) return 'renounced';
     if (ex.out && index.unions(p.id).some((u) => u.out)) return 'married-out';
-    if (male && p.sex === 'f') return 'female';
-    if (male && p.sex !== 'm') return 'sex-unknown';
-    return undefined;
+    return bySex(p);
   };
 
   /** What in the way a child was born or brought into the family cuts the child and their line. */
@@ -159,9 +166,7 @@ export function lineOfSuccession(tree: Tree): Succession {
   /** Whether a person's own exclusion also binds their descendants. */
   const bindsLine = (p: Person): Why | undefined => {
     if (ex.renounced && p.renounced === 'line') return 'renounced';
-    if (male && p.sex === 'f') return 'female';
-    if (male && p.sex !== 'm') return 'sex-unknown';
-    return undefined;
+    return bySex(p);
   };
 
   // Each person is walked at most once with an open path and once with a cut one, so the walk
@@ -200,8 +205,11 @@ export function lineOfSuccession(tree: Tree): Succession {
   if (first) walk(first, undefined, 0, undefined);
 
   // Under seniority the whole older generation comes before the younger one: brothers before
-  // sons, uncles before nephews. Within a generation the elder line keeps its lead.
-  const ordered = tree.law === 'seniority' ? [...placed].sort((x, y) => x.generation - y.generation) : placed;
+  // sons, uncles before nephews. Within a generation the elder line keeps its lead, except that
+  // a law which puts sons or daughters first puts them first in the whole generation.
+  const favoured = firstSex(tree.law);
+  const behind = (entry: Place): number => (favoured === undefined || index.person.get(entry.id)?.sex === favoured ? 0 : 1);
+  const ordered = lawParts[tree.law].order === 'seniority' ? [...placed].sort((x, y) => x.generation - y.generation || behind(x) - behind(y)) : placed;
   const line = ordered.map((entry, i) => ({ ...entry, place: i + 1 }));
   const inLine = new Set(line.map((entry) => entry.id));
   const excluded = [...reasons.values()].filter((entry) => !inLine.has(entry.id));
@@ -250,6 +258,8 @@ export function reasonText(tree: Tree, excluded: Excluded, index: TreeIndex = in
       return through ? `descends from ${through}, who was adopted` : 'adopted, not born to the house';
     case 'female':
       return through ? `descends through a woman, ${through}` : 'the law passes over women';
+    case 'male':
+      return through ? `descends through a man, ${through}` : 'the law passes over men';
     case 'sex-unknown':
       return through ? `descends through ${through}, whose sex is not stated` : 'sex not stated, and this law needs it';
   }

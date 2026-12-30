@@ -1,17 +1,16 @@
 ---
 // The guide: succession explained well, with a diagram for every law, worked examples the tests
-// check, sources, and the day it was last brought up to date. The diagrams are drawn at build
+// check, sources, and the day it was last brought up to date. GuidePage lays it out (the head,
+// the text with "On this page" beside it, what to do next). The diagrams are drawn at build
 // time by the tool's own code, so they always show what the tree would show.
-import { article, ref, wikipedia } from '@eurth/style/build';
+import { ref, wikipedia } from '@eurth/style/build';
 import Figure from '@eurth/style/components/Figure.astro';
-import Line from '@eurth/style/components/Line.astro';
+import GuidePage from '@eurth/style/components/GuidePage.astro';
 import Note from '@eurth/style/components/Note.astro';
-import PageHead from '@eurth/style/components/PageHead.astro';
-import Toc from '@eurth/style/components/Toc.astro';
-import { lineEdit } from '@eurth/style/line';
 import { site } from '../../eurth.config.mjs';
+import mark from '../assets/mark.svg?raw';
 import Diagram from '../components/Diagram.astro';
-import Site from '../components/Site.astro';
+import Thanks from '../components/Thanks.astro';
 import Worked from '../components/Worked.astro';
 import { workedById } from '../content/worked';
 import { DIAGRAM_KEY } from '../dynasty/diagram';
@@ -19,9 +18,9 @@ import { halvard, varenko } from '../dynasty/examples';
 import { encodeTree, LINK_PARAM } from '../dynasty/link';
 import type { Tree } from '../dynasty/model';
 
-const updated = '2026-11-28';
+const updated = '2026-12-30';
 const headline = 'How royal succession works';
-const description = 'Five succession laws explained with diagrams and worked family trees: primogeniture, the male line, seniority and election, plus regencies, pretenders and record-keeping.';
+const description = 'Eleven succession laws explained with diagrams and worked family trees: primogeniture, the male and the female line, seniority and election, plus regencies and pretenders.';
 const out = (href: string) => ref(href, site.host);
 const wiki = (title: string) => wikipedia(title, site.host);
 const open = (tree: Tree) => `/?${LINK_PARAM}=${encodeTree(tree)}`;
@@ -31,7 +30,10 @@ const sections = [
   { id: 'absolute', label: 'Absolute primogeniture' },
   { id: 'male-preference', label: 'Male-preference primogeniture' },
   { id: 'agnatic', label: 'Agnatic primogeniture' },
+  { id: 'female-preference', label: 'Female-preference primogeniture' },
+  { id: 'enatic', label: 'Matrilineal primogeniture' },
   { id: 'seniority', label: 'Agnatic seniority' },
+  { id: 'other-seniority', label: 'Seniority for daughters too' },
   { id: 'elective', label: 'Elective monarchy' },
   { id: 'left-out', label: 'Who is left out' },
   { id: 'regencies', label: 'Regencies' },
@@ -41,20 +43,18 @@ const sections = [
 ];
 ---
 
-<Site title={headline} description={description} crumbs={[{ name: 'Guide', path: '/guide/' }]} jsonld={[article(site, { headline, path: '/guide/', description, updated })]}>
-  <PageHead site={site} kicker="Guide" title={headline} updated={updated}>
-    <Fragment slot="lead">
-      A succession law is a rule for answering one question before anyone has to fight over it: when the ruler dies, who is next? Every law here answers it
-      differently, and every one has started a war somewhere. Pick the one whose quarrels suit your story.
-    </Fragment>
-    <Diagram slot="art" tree={varenko('absolute')} id="head" />
-  </PageHead>
+<GuidePage site={site} title={headline} description={description} updated={updated} sections={sections} next={{ label: 'Open the tree' }}>
+  <!-- Dynasty's own mark: a gold crown struck with the Eurth yurt, in the darker gold of the crown's edge. -->
+  <Fragment slot="mark" set:html={mark} />
+  <Fragment slot="lead">
+    A succession law is a rule for answering one question before anyone has to fight over it: when the ruler dies, who is next? Every law here answers it
+    differently, and every one has started a war somewhere. Pick the one whose quarrels suit your story.
+  </Fragment>
+  <Diagram slot="art" tree={varenko('absolute')} id="head" />
 
-  <div class="eu-article">
-    <article class="eu-prose guide">
     <p>
       Each law below comes with a diagram and a worked example: a small invented family, and the line of succession that <a href="/">Dynasty</a> gives for it.
-      The <a href="/glossary/">glossary</a> has the vocabulary and the <a href="/examples/">examples</a> have six complete houses.
+      The <a href="/glossary/">glossary</a> has the vocabulary and the <a href="/examples/">examples</a> have seven complete houses.
     </p>
     <Note>How to read the diagrams: {DIAGRAM_KEY.charAt(0).toLowerCase() + DIAGRAM_KEY.slice(1)} Every diagram opens in the tree, so you can change it and see for yourself.</Note>
 
@@ -71,7 +71,7 @@ const sections = [
     <Worked example={workedById('representation')} draw={false} />
     <p>
       <strong>A line runs down before it runs across.</strong> Under primogeniture, the eldest child's whole branch comes before the second child. The ruler's
-      great-grandchild by the eldest ranks above the ruler's own second child. Seniority, further down, is the one law here that works the other way.
+      great-grandchild by the eldest ranks above the ruler's own second child. Seniority, further down, is the one kind of law here that works the other way.
     </p>
 
     <h2 id="absolute">Absolute primogeniture</h2>
@@ -114,6 +114,29 @@ const sections = [
     </p>
     <Worked example={workedById('only-daughters')} />
 
+    <h2 id="female-preference">Female-preference primogeniture</h2>
+    <p>
+      Daughters before sons, but sons before aunts: male-preference primogeniture in a mirror. A man inherits when he has no living sisters and no dead sister
+      left heirs. History has very little of it. Where daughters came first, they mostly came alone, as under the next law. Fiction has more, and it is a quick
+      way to make a familiar kingdom strange: every intrigue of a male-preference court plays out with the parts exchanged, and it is the eldest son who is
+      heir only until a sister is born.
+    </p>
+    <Worked example={workedById('female-preference')} />
+
+    <h2 id="enatic">Matrilineal primogeniture</h2>
+    <p>
+      Women descended through women, and nobody else. A son cannot inherit, and neither can his daughters: the claim cannot pass through him. It is agnatic
+      primogeniture in a mirror, and is also called enatic or uterine primogeniture. The Rain Queens of the Balobedu, in the north of South Africa, are the
+      usual example: by custom the queen is succeeded by her eldest daughter.
+    </p>
+    <p>
+      It is not the same as <a href="/glossary/#matrilineal-succession">matrilineal succession</a> at large, which reckons descent through mothers and often
+      crowns men all the same. In the kingdoms of Kerala, Travancore among them, a ruler was followed by his sister's son, not his own; the Ashanti king holds
+      the Golden Stool through his mother's line. Dynasty does not draw that rule. The nearest it comes is an elective law, with the list in your own hands.
+    </p>
+    <Worked example={workedById('enatic')} />
+    <p>The crisis of such a house is the agnatic one turned round: a queen with sons only, and a niece who knows it.</p>
+
     <h2 id="seniority">Agnatic seniority</h2>
     <p>
       Still the male line, but the crown moves sideways before it moves down: from a ruler to his brothers, eldest first, and to the next generation only when the
@@ -126,6 +149,21 @@ const sections = [
     </p>
     <Worked example={workedById('seniority')} />
     <Worked example={workedById('brothers-first')} />
+
+    <h2 id="other-seniority">Seniority for daughters too</h2>
+    <p>
+      Seniority is a rule about generations, so it can be joined to any rule about sons and daughters. History kept it almost wholly to the male line; the four
+      below are for worldbuilders. In Dynasty a law is two choices, how the crown passes and how sons and daughters stand, and these are what you get when the
+      first choice is seniority and the second is anything but the male line.
+    </p>
+    <Worked example={workedById('absolute-seniority')} id="absolute-seniority" />
+    <Worked example={workedById('male-preference-seniority')} id="male-preference-seniority" draw={false} />
+    <Worked example={workedById('female-preference-seniority')} id="female-preference-seniority" />
+    <Worked example={workedById('enatic-seniority')} id="enatic-seniority" draw={false} />
+    <p>
+      One thing to know before you choose one: where a law puts sons or daughters first, seniority puts them first in the whole generation, not only among
+      brothers and sisters. A cousin of the favoured sex stands ahead of the ruler's own child of the other.
+    </p>
 
     <h2 id="elective">Elective monarchy</h2>
     <p>
@@ -243,6 +281,7 @@ const sections = [
     <ul>
       <li><a href={wiki('Order of succession')}>Order of succession</a>, <a href={wiki('Primogeniture')}>Primogeniture</a> and <a href={wiki('Salic law')}>Salic law</a>, Wikipedia.</li>
       <li><a href={wiki('Agnatic seniority')}>Agnatic seniority</a> and <a href={wiki('Elective monarchy')}>Elective monarchy</a>, Wikipedia.</li>
+      <li><a href={wiki('Matrilineal succession')}>Matrilineal succession</a>, <a href={wiki('Rain Queen')}>Rain Queen</a> and <a href={wiki('Marumakkathayam')}>Marumakkathayam</a>, Wikipedia.</li>
       <li><a href={wiki('Morganatic marriage')}>Morganatic marriage</a>, <a href={wiki('Regent')}>Regent</a> and <a href={wiki('Pretender')}>Pretender</a>, Wikipedia.</li>
       <li><a href={out('https://www.legislation.gov.uk/ukpga/2013/20/contents')}>Succession to the Crown Act 2013</a>, legislation.gov.uk: the United Kingdom's move to absolute primogeniture.</li>
       <li><a href={out('https://www.legislation.gov.uk/ukpga/Edw8and1Geo6/1/16/contents')}>Regency Act 1937</a>, legislation.gov.uk: who is regent, and when.</li>
@@ -252,25 +291,10 @@ const sections = [
       <li><a href={wiki('Almanach de Gotha')}>Almanach de Gotha</a>, <a href={wiki('Heraldic visitation')}>Heraldic visitation</a> and <a href={wiki('Ahnentafel')}>Ahnentafel</a>, Wikipedia.</li>
       <li><a href={out('https://gedcom.io/specs/')}>The GEDCOM specifications</a>, FamilySearch.</li>
     </ul>
-    </article>
-    <Toc items={sections} />
-  </div>
 
-  <div class="eu-next">
-    <div class="eu-next-words">
-      <h2>Try it</h2>
-      <p>
-        Open the tree, or start from one of the <a href="/examples/">examples</a>. When your house has an heir, a spare and a grievance, give it a country:
-        <a href="https://eurth.org">Eurth</a> has a world for it to live in.
-      </p>
-    </div>
-    <a class="eu-btn eu-btn--primary" href="/"><Line icon={lineEdit} /> Open the tree</a>
-  </div>
-</Site>
-
-<style>
-  /* Headings that a link jumps to stay clear of the top of the window. */
-  .guide :is(h2, h3) {
-    scroll-margin-top: var(--space-8);
-  }
-</style>
+  <Fragment slot="next">
+    Open the tree, or start from one of the <a href="/examples/">examples</a>. When your house has an heir, a spare and a grievance, give it a country:
+    <a href="https://eurth.org">Eurth</a> has a world for it to live in.
+  </Fragment>
+  <Thanks slot="thanks" />
+</GuidePage>

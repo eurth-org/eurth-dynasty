@@ -1,9 +1,10 @@
 ---
-// The tree, and under it what search engines and newcomers both want: what it is, how to use
-// it, and answers to the usual questions (also given to search engines as structured data).
-import { faqPage, webApplication } from '@eurth/style/build';
+// The start page: MakerPage lays it out (the opening words, the tree, how it works, the usual
+// questions) and writes the structured data for search engines. This file gives the words.
+import MakerPage from '@eurth/style/components/MakerPage.astro';
 import { site } from '../../eurth.config.mjs';
-import Site from '../components/Site.astro';
+import mark from '../assets/mark.svg?raw';
+import Thanks from '../components/Thanks.astro';
 import Maker from '../tool/Maker.svelte';
 
 const faq = [
@@ -14,7 +15,7 @@ const faq = [
   },
   {
     q: 'Which succession laws does it know?',
-    a: 'Absolute primogeniture, male-preference primogeniture, agnatic primogeniture (the male line only), agnatic seniority and elective monarchy, where you rank the candidates yourself. House rules on illegitimacy, renunciation, marrying out and adoption can each be switched on or off.',
+    a: 'Eleven. A law is two choices: how the crown passes (primogeniture, seniority, or election, where you rank the candidates yourself) and how sons and daughters stand (alike, sons first, daughters first, the male line only or the female line only). That covers absolute, male-preference (cognatic), female-preference, agnatic and matrilineal primogeniture, and seniority in the same five kinds. House rules on illegitimacy, renunciation, marrying out and adoption can each be switched on or off.',
   },
   {
     q: 'Can I open the tree in a genealogy program?',
@@ -28,74 +29,43 @@ const faq = [
 ];
 ---
 
-<Site
-  jsonld={[
-    webApplication(site, {
-      featureList: [
-        'Family trees drawn automatically',
-        'Five succession laws',
-        'Line of succession worked out live',
-        'What-if events: death, abdication, renunciation, marrying out',
-        'Link that holds the tree',
-        'Nation profile file',
-        'GEDCOM import and export',
-        'SVG, PNG and WebP downloads',
-        'Wikitext for the Tree chart, Family tree and Ahnentafel templates',
-        'Markdown for forums',
-      ],
-    }),
-    faqPage(faq),
+<MakerPage
+  site={site}
+  kicker="Family tree and succession"
+  heading="Who gets the crown?"
+  lead="Draw a royal or noble house, pick its succession law, and see who inherits. Then kill off the king and see who inherits now. Free, in your browser, no account needed."
+  features={[
+    'Family trees drawn automatically',
+    'Eleven succession laws, from absolute to matrilineal primogeniture and seniority',
+    'Line of succession worked out live',
+    'What-if events: death, abdication, renunciation, marrying out',
+    'Link that holds the tree',
+    'Nation profile file',
+    'GEDCOM import and export',
+    'SVG, PNG and WebP downloads',
+    'Wikitext for the Tree chart, Family tree and Ahnentafel templates',
+    'Markdown for forums',
   ]}
+  faq={faq}
 >
-  <div class="eu-stack">
-    <header class="eu-stack intro">
-      <p class="eu-kicker">Family tree and succession</p>
-      <h1>Who gets the crown?</h1>
-      <p class="eu-lead">Draw a royal or noble house, pick its succession law, and see who inherits. Then kill off the king and see who inherits now. Free, in your browser, no account needed.</p>
-    </header>
+  <!-- Dynasty's own mark: a gold crown struck with the Eurth yurt, in the darker gold of the crown's edge. -->
+  <Fragment slot="mark" set:html={mark} />
 
-    <!-- client:load draws the tool as real HTML first, then wakes it up. -->
-    <Maker client:load siteName={site.name} siteUrl={site.url} />
+  <!-- client:load draws the tool as real HTML first, then wakes it up. -->
+  <Maker client:load siteName={site.name} siteUrl={site.url} />
 
-    <section class="eu-prose">
-      <h2>How it works</h2>
-      <ol>
-        <li>Start from the house on the page, a Random one, one of the <a href="/examples/">examples</a>, or a clean slate. Pick a person to edit them; add their children and spouses from there.</li>
-        <li>Choose the succession law and the house rules. The line of succession redraws itself as you go, with the heir marked by a word and a ring.</li>
-        <li>Ask “what if”: pick a person and an event, and see who would reign and how the line would change. Make it happen if you like the answer.</li>
-        <li>Copy the link, save the profile file, or take the house away as a picture, as Markdown for the forum, as wikitext or as a GEDCOM file.</li>
-      </ol>
-      <p>
-        New to succession? The <a href="/guide/">guide</a> explains the five laws with worked examples, regencies and pretenders included, and the
-        <a href="/glossary/">glossary</a> has the words.
-      </p>
+  <Fragment slot="how">
+    <ol>
+      <li>Start from the house on the page, a Random one, one of the <a href="/examples/">examples</a>, or a clean slate. Pick a person to edit them; add their children and spouses from there.</li>
+      <li>Choose the succession law in two steps, how the crown passes and how sons and daughters stand, then the house rules. The line of succession redraws itself as you go, with the heir marked by a word and a ring.</li>
+      <li>Ask “what if”: pick a person and an event, and see who would reign and how the line would change. Make it happen if you like the answer.</li>
+      <li>Copy the link, save the profile file, or take the house away as a picture, as Markdown for the forum, as wikitext or as a GEDCOM file.</li>
+    </ol>
+    <p>
+      New to succession? The <a href="/guide/">guide</a> explains every law with worked examples, regencies and pretenders included, and the
+      <a href="/glossary/">glossary</a> has the words.
+    </p>
+  </Fragment>
 
-      <h2>Questions</h2>
-      <dl>
-        {
-          faq.map((item) => (
-            <>
-              <dt>{item.q}</dt>
-              <dd>{item.a}</dd>
-            </>
-          ))
-        }
-      </dl>
-    </section>
-  </div>
-</Site>
-
-<style>
-  .intro {
-    gap: var(--space-2);
-  }
-
-  dt {
-    margin-top: var(--space-4);
-    font: var(--type-heading);
-  }
-
-  dd {
-    margin: var(--space-1) 0 0;
-  }
-</style>
+  <Thanks slot="thanks" />
+</MakerPage>

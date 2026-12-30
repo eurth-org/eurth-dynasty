@@ -38,6 +38,12 @@ const kebab = (role: Role): string => role.replace(/[A-Z]/g, (c) => `-${c.toLowe
 /** The layout a schematic uses: small square cards, close together. */
 export const diagramLayout = (tree: Tree): Layout => layoutTree(tree, { cardWidth: NODE, cardHeight: NODE, spouseGap: 16, siblingGap: 18, margin: 12, rowGap: 46 });
 
+/** What a schematic is called: "The House of Varenko under absolute primogeniture, as a diagram". */
+export const diagramTitle = (tree: Tree): string => `${tree.house ? `${withThe(tree.house).replace(/^the /, 'The ')}` : 'A house'} under ${lawNames[tree.law].toLowerCase()}, as a diagram`;
+
+/** The schematic in words, for where a page names the picture itself: its title, then who is in it. */
+export const diagramAlt = (tree: Tree): string => `${diagramTitle(tree)}. ${describeTree(tree, lineOfSuccession(tree), indexTree(tree))}`;
+
 /**
  * The schematic as an SVG document.
  * @param tree a clean tree (see cleanTree)
@@ -56,7 +62,7 @@ export function diagramSvg(tree: Tree, options: DiagramOptions = {}): string {
   const height = Math.max(layout.height, NODE + 24);
   const place = new Map(succession.line.map((entry) => [entry.id, entry.place]));
   const left = new Set(succession.excluded.map((entry) => entry.id));
-  const title = `${tree.house ? `${withThe(tree.house).replace(/^the /, 'The ')}` : 'A house'} under ${lawNames[tree.law].toLowerCase()}, as a diagram`;
+  const title = diagramTitle(tree);
 
   /** The outline of a person: a square, a circle or a diamond, grown by `more` on every side. */
   const shape = (x: number, y: number, sex: string, more: number, attributes: string): string => {

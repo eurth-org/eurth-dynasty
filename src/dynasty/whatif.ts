@@ -2,7 +2,7 @@
  * What if: one person, one event, and what it does to the line. Nothing here changes the tree it
  * is given; it works on a copy and hands that back with the answer.
  */
-import { cloneTree, displayName, indexTree, isDead, lawNames, laws, newId, type Law, type Tree } from './model';
+import { cloneTree, displayName, indexTree, isDead, lawNames, lawsInOrder, newId, onlySex, type Law, type Tree } from './model';
 import { lineOfSuccession, type Succession } from './succession';
 
 export const eventKinds = ['dies', 'abdicates', 'renounces', 'marries-out'] as const;
@@ -114,6 +114,8 @@ export function applyEvent(tree: Tree, event: WhatIfEvent): Tree {
   return next;
 }
 
+const listed = (items: string[]): string => (items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+
 /** What an event does: who reigns, the new line, who moved, and how other laws would differ. */
 export function whatIf(tree: Tree, event: WhatIfEvent): WhatIf {
   const index = indexTree(tree);
@@ -135,8 +137,12 @@ export function whatIf(tree: Tree, event: WhatIfEvent): WhatIf {
   // Other laws are only worth a mention when the event settles something: who reigns, or who is heir.
   const settles = crownPasses || before.heir !== after.heir;
   const otherLaws: OtherLaw[] = [];
-  for (const law of laws) {
+  const founderSex = before.founder === undefined ? undefined : index.person.get(before.founder)?.sex;
+  for (const law of lawsInOrder) {
     if (!settles || law === tree.law || law === 'elective' || tree.law === 'elective') continue;
+    // A law of one line only says nothing about a house whose founder is not of that line.
+    const only = onlySex(law);
+    if (only !== undefined && founderSex !== only) continue;
     const other = lineOfSuccession(applyEvent({ ...tree, law }, event));
     const differs = crownPasses ? other.reigning !== after.reigning : other.heir !== after.heir;
     if (differs) otherLaws.push({ law, ...(other.reigning === undefined ? {} : { reigning: other.reigning }), ...(other.heir === undefined ? {} : { heir: other.heir }) });
@@ -177,12 +183,18 @@ export function whatIf(tree: Tree, event: WhatIfEvent): WhatIf {
     details.push(`${who} stays on the throne.`);
   }
 
+  // One sentence for each different answer, naming every law that gives it.
+  const answers = new Map<string | undefined, Law[]>();
   for (const other of otherLaws) {
-    const lawName = lawNames[other.law].toLowerCase();
+    const who = crownPasses ? other.reigning : other.heir;
+    answers.set(who, [...(answers.get(who) ?? []), other.law]);
+  }
+  for (const [who, under] of answers) {
+    const lawName = listed(under.map((law) => lawNames[law].toLowerCase()));
     if (crownPasses) {
-      details.push(other.reigning === undefined ? `Under ${lawName}, nobody would be left to reign.` : `Under ${lawName}, ${name(other.reigning)} would reign instead.`);
+      details.push(who === undefined ? `Under ${lawName}, nobody would be left to reign.` : `Under ${lawName}, ${name(who)} would reign instead.`);
     } else {
-      details.push(other.heir === undefined ? `Under ${lawName}, there would be no heir.` : `Under ${lawName}, the heir would be ${name(other.heir)}.`);
+      details.push(who === undefined ? `Under ${lawName}, there would be no heir.` : `Under ${lawName}, the heir would be ${name(who)}.`);
     }
   }
 

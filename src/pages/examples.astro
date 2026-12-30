@@ -1,72 +1,52 @@
 ---
-// Examples: six invented houses, each a tile that opens in the tool. The links are made at
-// build time with the same code the tool uses, so they can never drift apart.
-import Line from '@eurth/style/components/Line.astro';
-import PageHead from '@eurth/style/components/PageHead.astro';
-import { lineArrowRight } from '@eurth/style/line';
+// Examples: seven invented houses, each a tile that opens in the tool. GalleryPage lays them
+// out; this file gives the tiles. The links are made at build time with the same code the tool
+// uses, so they can never drift apart.
+import type { GalleryItem } from '@eurth/style/build';
+import GalleryPage from '@eurth/style/components/GalleryPage.astro';
 import { site } from '../../eurth.config.mjs';
+import mark from '../assets/mark.svg?raw';
 import Diagram from '../components/Diagram.astro';
-import Site from '../components/Site.astro';
+import Thanks from '../components/Thanks.astro';
+import { diagramArt } from '../content/art';
 import { DIAGRAM_KEY } from '../dynasty/diagram';
 import { examples, halvard } from '../dynasty/examples';
 import { encodeTree, LINK_PARAM } from '../dynasty/link';
 import { displayName, indexTree, lawNames } from '../dynasty/model';
 import { lineOfSuccession } from '../dynasty/succession';
+import '../styles/drawing.css';
 
-const shown = examples.map((example) => {
-  const index = indexTree(example.tree);
-  const succession = lineOfSuccession(example.tree);
+const items: GalleryItem[] = examples.map((example) => {
+  const { tree } = example;
+  const index = indexTree(tree);
+  const succession = lineOfSuccession(tree);
   const name = (id: string | undefined) => displayName(id === undefined ? undefined : index.person.get(id));
-  return {
-    ...example,
-    href: `/?${LINK_PARAM}=${encodeTree(example.tree)}`,
-    reigning: name(succession.reigning),
-    heir: name(succession.heir),
-  };
+  const facts = `${tree.realm}. ${lawNames[tree.law]}. ${name(succession.reigning)} reigns; ${tree.law === 'elective' ? 'the first choice' : 'the heir'} is ${name(succession.heir)}.`;
+  return { id: example.id, name: tree.house, note: `${example.blurb} ${facts}`, href: `/?${LINK_PARAM}=${encodeTree(tree)}`, art: diagramArt(tree, `example-${example.id}`) };
 });
 ---
 
-<Site
+<GalleryPage
+  site={site}
+  kicker="Examples"
+  path="/examples/"
   title="Example family trees and successions"
-  description="Six invented royal and noble houses to open and change: a daughter who inherits, a duke with only daughters, brothers before sons, an elected king and more."
-  crumbs={[{ name: 'Examples', path: '/examples/' }]}
+  description="Seven invented royal and noble houses to open and change: a daughter who inherits, a duke with only daughters, a house of queens, an elected king and more."
+  items={items}
+  go="Open in the tree"
+  next={{ title: 'Start your own', label: 'Open the tree' }}
 >
-  <PageHead site={site} kicker="Examples" title="Example family trees and successions">
-    <Fragment slot="lead">
-      Six invented houses, one for each way a crown can pass. Open one in the <a href="/">tree</a> and change what you like: marry someone off, switch the law,
-      see who is left standing. The <a href="/guide/">guide</a> explains the laws and the <a href="/glossary/">glossary</a> the words.
-    </Fragment>
-    <Diagram slot="art" tree={halvard()} id="head" />
-  </PageHead>
-  <p class="eu-help key">How to read the pictures: {DIAGRAM_KEY.charAt(0).toLowerCase() + DIAGRAM_KEY.slice(1)}</p>
-  <ul class="eu-gallery">
-    {
-      shown.map((example) => (
-        <li>
-          <a class="eu-tile" href={example.href}>
-            <div class="eu-tile-art">
-              <Diagram tree={example.tree} id={`example-${example.id}`} />
-            </div>
-            <div class="eu-tile-words">
-              <h2>{example.tree.house}</h2>
-              <p>{example.blurb}</p>
-              <p class="eu-muted">
-                {example.tree.realm}. {lawNames[example.tree.law]}. {example.reigning} reigns; {example.tree.law === 'elective' ? 'the first choice' : 'the heir'} is{' '}
-                {example.heir}.
-              </p>
-              <span class="eu-tile-go">
-                Open in the tree <Line icon={lineArrowRight} />
-              </span>
-            </div>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
-</Site>
-
-<style>
-  .key {
-    margin: 0 0 var(--space-4);
-  }
-</style>
+  <!-- Dynasty's own mark: a gold crown struck with the Eurth yurt, in the darker gold of the crown's edge. -->
+  <Fragment slot="mark" set:html={mark} />
+  <Fragment slot="lead">
+    Seven invented houses, each showing a different way for a crown to pass. Open one in the <a href="/">tree</a> and change what you like: marry someone off, switch the law,
+    see who is left standing. The <a href="/guide/">guide</a> explains the laws and the <a href="/glossary/">glossary</a> the words.
+  </Fragment>
+  <Diagram slot="art" tree={halvard()} id="head" />
+  <p slot="before" class="eu-help dy-key">How to read the pictures: {DIAGRAM_KEY.charAt(0).toLowerCase() + DIAGRAM_KEY.slice(1)}</p>
+  <Fragment slot="next">
+    None of these is yours. Open the tree with a clean slate or a Random house, and when it has an heir, a spare and a grievance, give it a country:
+    <a href="https://eurth.org">Eurth</a> has a world for it to live in.
+  </Fragment>
+  <Thanks slot="thanks" />
+</GalleryPage>

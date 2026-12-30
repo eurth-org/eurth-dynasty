@@ -1,0 +1,19 @@
+---
+// Dynasty's own lines in the footer's "With thanks", for every page's "thanks" slot:
+//   <Thanks slot="thanks" />
+import { faFileLines, faScroll } from '@fortawesome/free-solid-svg-icons';
+import { ref } from '@eurth/style/build';
+import ThanksItem from '@eurth/style/components/ThanksItem.astro';
+import { site } from '../../eurth.config.mjs';
+
+const out = (href: string) => ref(href, site.host);
+---
+
+<ThanksItem icon={faScroll}>
+  Dynasty takes after the heralds' pedigree rolls and the <a href={out('https://en.wikipedia.org/wiki/Almanach_de_Gotha')}>Almanach de Gotha</a>, which settled who
+  could marry whom for 180 years.
+</ThanksItem>
+<ThanksItem icon={faFileLines}>
+  It reads and writes <a href={out('https://gedcom.io/')}>GEDCOM</a>, the genealogists' own file format, and writes family trees for the wiki templates that
+  Wikipedia's editors built: Tree chart, Family tree and Ahnentafel.
+</ThanksItem>

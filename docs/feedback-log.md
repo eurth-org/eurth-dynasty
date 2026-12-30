@@ -15,3 +15,5 @@ Every numbered point from the reviews, and the release that did it. The releases
 | 9 | Wikitext for IIWiki's own templates: Tree chart, Family tree and Ahnentafel (Stijn, 15 November 2026) | 0.2.0 |
 | 10 | The mark should be the yellow crown used in the tree, with the Eurth yurt on it as on Governmint's coin, darker or ruby-red like a gem; of the three, the darker gold (Stijn, 28 November 2026) | 0.2.1 |
 | 11 | The tool says what it does in its own words, in the About window that @eurth/style 1.15.0 puts on every page: “Can you orchestrate each tool writing its own description?” (Stijn, 2 December 2026; handbook, Shell) | 0.2.2 |
+| 12 | More succession laws: matrilineal primogeniture (“eldest female child”), then female-preference and cognatic primogeniture and other kinds of seniority (issue 5, from Discord, 15 and 30 December 2026) | 0.3.0 |
+| 13 | Move onto the shared layouts of @eurth/style 1.13.0: `MakerPage`, `MakerLayout` and its parts, `GuidePage`, `GlossaryPage`, `GalleryPage`; no layout in the tool's own styles; `issues: write` for the nightly run (issue 2; handbook, Layouts) | 0.3.0 |

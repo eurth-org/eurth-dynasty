@@ -3,7 +3,7 @@ import { varenko, halvard, lesnia } from '../src/dynasty/examples';
 import { layoutTree } from '../src/dynasty/layout';
 import { fitsInLink, decodeTree, encodeTree, withPlainIds } from '../src/dynasty/link';
 import { toMarkdown } from '../src/dynasty/markdown';
-import { cleanTree, indexTree, isDead } from '../src/dynasty/model';
+import { cleanTree, indexTree, isDead, laws } from '../src/dynasty/model';
 import { randomTree } from '../src/dynasty/random';
 import { lineOfSuccession } from '../src/dynasty/succession';
 import { checkTree } from '../src/dynasty/validate';
@@ -57,7 +57,7 @@ describe('a random house', () => {
     }
     expect(reigning).toBeGreaterThanOrEqual(298);
     expect(heirs).toBeGreaterThanOrEqual(298);
-    expect([...lawsSeen].sort()).toEqual(['absolute', 'agnatic', 'male-preference', 'seniority']);
+    expect([...lawsSeen].sort()).toEqual(laws.filter((law) => law !== 'elective').sort());
   });
 
   it('gives nobody a name twice in one house', () => {

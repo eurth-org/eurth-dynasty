@@ -3,7 +3,7 @@
  * gives. The guide draws them from here, and tests/worked.test.ts runs the engine over every one,
  * so the page can never claim something the tool doesn't do.
  */
-import { halvard, rothmere, tamar, varenko } from '../dynasty/examples';
+import { halvard, ilvane, rothmere, tamar, varenko } from '../dynasty/examples';
 import type { Law, Tree } from '../dynasty/model';
 
 export interface Worked {
@@ -58,12 +58,76 @@ export const worked: Worked[] = [
     },
   },
   {
+    id: 'female-preference',
+    law: 'female-preference',
+    title: 'Female-preference primogeniture',
+    text: 'A house of queens. Queen Sabeth II has two daughters and a son between them, and daughters come before sons at every step: Princess Tamsin passes her elder brother Joren, as the Queen’s youngest sister Meriel passes their brother Corwin. Nobody is shut out. The men follow their sisters, and take their children with them.',
+    tree: ilvane('female-preference'),
+    line: ['Princess Enna', 'Lady Isaure', 'Lord Bevan', 'Princess Tamsin', 'Prince Joren', 'Lady Nessa', 'Princess Liora', 'Lady Aveline', 'Lord Rhys', 'Princess Meriel', 'Prince Corwin', 'Lady Odette'],
+  },
+  {
+    id: 'enatic',
+    law: 'enatic',
+    title: 'Matrilineal primogeniture',
+    text: 'Women in the female line only: agnatic primogeniture in a mirror. The line is the female-preference one with every man removed, and with him every descendant. Lady Nessa is a woman, but her claim would come through her father, so she has none. Six of the twelve are gone.',
+    tree: ilvane('enatic'),
+    line: ['Princess Enna', 'Lady Isaure', 'Princess Tamsin', 'Princess Liora', 'Lady Aveline', 'Princess Meriel'],
+    leftOut: {
+      'Lord Bevan': 'the law passes over men',
+      'Prince Joren': 'the law passes over men',
+      'Lady Nessa': 'descends through a man, Prince Joren',
+      'Lord Rhys': 'the law passes over men',
+      'Prince Corwin': 'the law passes over men',
+      'Lady Odette': 'descends through a man, Prince Corwin',
+    },
+  },
+  {
     id: 'seniority',
     law: 'seniority',
     title: 'Agnatic seniority',
     text: 'Still men in the male line, but a whole generation is used up before the next begins. The king’s brother Radan comes before the king’s own sons; then the sons’ generation in order of branch (Vanko, Kosti, then Radan’s son Luka); and only then the grandson, Aris.',
     tree: varenko('seniority'),
     line: ['Prince Radan', 'Prince Vanko', 'Prince Kosti', 'Prince Luka', 'Aris'],
+  },
+  {
+    id: 'absolute-seniority',
+    law: 'absolute-seniority',
+    title: 'Absolute seniority',
+    text: 'Seniority with no rule about sex. King Teomir II’s sister and brother come first, in order of birth; then the whole of the next generation, branch by branch (the king’s three children, then Dobra’s son, then Radan’s two); and only then the youngest generation. The king’s eldest daughter is third, behind her aunt and her uncle.',
+    tree: varenko('absolute-seniority'),
+    line: ['Princess Dobra', 'Prince Radan', 'Princess Ilsa', 'Prince Vanko', 'Prince Kosti', 'Lord Milan of Lask', 'Prince Luka', 'Princess Neda', 'Maelin', 'Teo', 'Aris'],
+  },
+  {
+    id: 'male-preference-seniority',
+    law: 'male-preference-seniority',
+    title: 'Male-preference seniority',
+    text: 'A generation at a time, and within each generation the men first. Radan passes his elder sister Dobra. In the next generation the four men come before the two women, whatever branch they belong to: Lord Milan, whose claim runs through his mother, stands ahead of the king’s own daughter. Nobody is shut out.',
+    tree: varenko('male-preference-seniority'),
+    line: ['Prince Radan', 'Princess Dobra', 'Prince Vanko', 'Prince Kosti', 'Prince Luka', 'Lord Milan of Lask', 'Princess Ilsa', 'Princess Neda', 'Aris', 'Teo', 'Maelin'],
+  },
+  {
+    id: 'female-preference-seniority',
+    law: 'female-preference-seniority',
+    title: 'Female-preference seniority',
+    text: 'The mirror of the last one, in the house of queens: a generation at a time, and within each generation the women first. Queen Sabeth II’s sisters come before their brother Corwin; then the four women of the next generation before its two men; then the youngest generation, the two girls before the boy.',
+    tree: ilvane('female-preference-seniority'),
+    line: ['Princess Liora', 'Princess Meriel', 'Prince Corwin', 'Princess Enna', 'Princess Tamsin', 'Lady Aveline', 'Lady Odette', 'Prince Joren', 'Lord Rhys', 'Lady Isaure', 'Lady Nessa', 'Lord Bevan'],
+  },
+  {
+    id: 'enatic-seniority',
+    law: 'enatic-seniority',
+    title: 'Matrilineal seniority',
+    text: 'Women in the female line, and sisters before daughters. The Queen’s two sisters come first; then the daughters of the Queen and of her sister Liora; then a granddaughter. The men, and the women whose claim would come through a man, have no place, exactly as under matrilineal primogeniture.',
+    tree: ilvane('enatic-seniority'),
+    line: ['Princess Liora', 'Princess Meriel', 'Princess Enna', 'Princess Tamsin', 'Lady Aveline', 'Lady Isaure'],
+    leftOut: {
+      'Lord Bevan': 'the law passes over men',
+      'Prince Joren': 'the law passes over men',
+      'Lady Nessa': 'descends through a man, Prince Joren',
+      'Lord Rhys': 'the law passes over men',
+      'Prince Corwin': 'the law passes over men',
+      'Lady Odette': 'descends through a man, Prince Corwin',
+    },
   },
   {
     id: 'elective',

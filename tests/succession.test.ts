@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { examples, halvard, lesnia, makeTree, maravel, person, rothmere, tamar, union, varenko } from '../src/dynasty/examples';
-import { cleanTree, indexTree, laws, type Tree } from '../src/dynasty/model';
+import { examples, halvard, ilvane, lesnia, makeTree, maravel, person, rothmere, tamar, union, varenko } from '../src/dynasty/examples';
+import { cleanTree, firstSex, indexTree, lawNames, lawOf, lawParts, laws, lawsInOrder, onlySex, orders, preferences, type Tree } from '../src/dynasty/model';
 import { claimText, defaultFounder, lineOfSuccession, ofTheBlood, placeOf, reasonText, underLaw } from '../src/dynasty/succession';
 
 /** The line as a list of ids, first in line first. */
@@ -8,7 +8,7 @@ const line = (tree: Tree): string[] => lineOfSuccession(tree).line.map((entry) =
 const excluded = (tree: Tree): Record<string, string> =>
   Object.fromEntries(lineOfSuccession(tree).excluded.map((entry) => [entry.id, entry.through ? `${entry.why} via ${entry.through}` : entry.why]));
 
-describe('the five laws, on the House of Varenko', () => {
+describe('the first five laws, on the House of Varenko', () => {
   it('absolute primogeniture: eldest child first, then that child’s line', () => {
     expect(line(varenko('absolute'))).toEqual(['ilsa', 'maelin', 'teo', 'vanko', 'aris', 'kosti', 'dobra', 'milan', 'radan', 'luka', 'neda']);
   });
@@ -66,6 +66,120 @@ describe('the five laws, on the House of Varenko', () => {
     expect(result.excluded).toEqual([]);
     expect(ofTheBlood(tree, result, 'ressa')).toBe(false);
     expect(ofTheBlood(tree, result, 'aris')).toBe(true);
+  });
+});
+
+describe('the laws that put daughters first, on the House of Ilvane', () => {
+  it('absolute primogeniture, to compare: in order of birth', () => {
+    expect(line(ilvane('absolute'))).toEqual(['enna', 'isaure', 'bevan', 'joren', 'nessa', 'tamsin', 'liora', 'aveline', 'rhys', 'corwin', 'odette', 'meriel']);
+  });
+
+  it('female-preference: daughters and their lines before sons and theirs', () => {
+    const tree = ilvane('female-preference');
+    expect(line(tree)).toEqual(['enna', 'isaure', 'bevan', 'tamsin', 'joren', 'nessa', 'liora', 'aveline', 'rhys', 'meriel', 'corwin', 'odette']);
+    expect(excluded(tree)).toEqual({});
+  });
+
+  it('matrilineal: women in the female line only', () => {
+    const tree = ilvane('enatic');
+    expect(line(tree)).toEqual(['enna', 'isaure', 'tamsin', 'liora', 'aveline', 'meriel']);
+    expect(excluded(tree)).toEqual({
+      bevan: 'male',
+      joren: 'male',
+      nessa: 'male via joren',
+      rhys: 'male',
+      corwin: 'male',
+      odette: 'male via corwin',
+    });
+  });
+
+  it('gives the reasons in words, in a mirror of the agnatic ones', () => {
+    const tree = ilvane('enatic');
+    const reasons = Object.fromEntries(lineOfSuccession(tree).excluded.map((entry) => [entry.id, reasonText(tree, entry)]));
+    expect(reasons.joren).toBe('the law passes over men');
+    expect(reasons.nessa).toBe('descends through a man, Prince Joren');
+  });
+
+  it('is the mirror of the male-line laws: swap every sex and the same people stand in the same places', () => {
+    const mirrored = (tree: Tree): Tree => cleanTree({ ...tree, people: tree.people.map((p) => ({ ...p, sex: p.sex === 'm' ? 'f' : p.sex === 'f' ? 'm' : 'x' })) });
+    const pairs = [
+      ['male-preference', 'female-preference'],
+      ['agnatic', 'enatic'],
+      ['seniority', 'enatic-seniority'],
+      ['male-preference-seniority', 'female-preference-seniority'],
+    ] as const;
+    for (const house of [varenko(), ilvane(), rothmere(), tamar(), maravel()]) {
+      for (const [male, female] of pairs) {
+        expect(line(mirrored({ ...house, law: female })), `${house.house}, ${female}`).toEqual(line({ ...house, law: male }));
+        expect(line(mirrored({ ...house, law: male })), `${house.house}, ${male}`).toEqual(line({ ...house, law: female }));
+      }
+    }
+  });
+
+  it('a house founded by a man has no line at all under the laws of the female line', () => {
+    const tree = varenko('enatic');
+    expect(line(tree)).toEqual([]);
+    expect(lineOfSuccession(tree).excluded.every((entry) => entry.why === 'male')).toBe(true);
+  });
+});
+
+describe('seniority, beyond the male line', () => {
+  it('absolute seniority: a generation at a time, in order of birth and of branch', () => {
+    expect(line(varenko('absolute-seniority'))).toEqual(['dobra', 'radan', 'ilsa', 'vanko', 'kosti', 'milan', 'luka', 'neda', 'maelin', 'teo', 'aris']);
+    expect(line(ilvane('absolute-seniority'))).toEqual(['liora', 'corwin', 'meriel', 'enna', 'joren', 'tamsin', 'aveline', 'rhys', 'odette', 'isaure', 'bevan', 'nessa']);
+  });
+
+  it('male-preference seniority: within each generation, the men first', () => {
+    const tree = varenko('male-preference-seniority');
+    expect(line(tree)).toEqual(['radan', 'dobra', 'vanko', 'kosti', 'luka', 'milan', 'ilsa', 'neda', 'aris', 'teo', 'maelin']);
+    expect(excluded(tree)).toEqual({});
+  });
+
+  it('female-preference seniority: within each generation, the women first', () => {
+    expect(line(ilvane('female-preference-seniority'))).toEqual(['liora', 'meriel', 'corwin', 'enna', 'tamsin', 'aveline', 'odette', 'joren', 'rhys', 'isaure', 'nessa', 'bevan']);
+  });
+
+  it('matrilineal seniority: women in the female line, sisters before daughters', () => {
+    const tree = ilvane('enatic-seniority');
+    expect(line(tree)).toEqual(['liora', 'meriel', 'enna', 'tamsin', 'aveline', 'isaure']);
+    expect(Object.keys(excluded(tree)).sort()).toEqual(['bevan', 'corwin', 'joren', 'nessa', 'odette', 'rhys']);
+  });
+
+  it('never puts a younger generation before an older one, and holds the same people as primogeniture does', () => {
+    for (const house of [varenko(), ilvane(), tamar(), rothmere(), halvard()]) {
+      for (const law of lawsInOrder.filter((l) => lawParts[l].order === 'seniority')) {
+        const result = lineOfSuccession({ ...house, law });
+        const generations = result.line.map((entry) => entry.generation);
+        expect(generations, `${house.house}, ${law}`).toEqual([...generations].sort((a, b) => a - b));
+        const same = lawOf('primogeniture', lawParts[law].preference);
+        expect([...result.line.map((entry) => entry.id)].sort(), `${house.house}, ${law}`).toEqual(line({ ...house, law: same }).sort());
+      }
+    }
+  });
+});
+
+describe('a law is two choices', () => {
+  it('every law has its two parts, and the two parts give the law back', () => {
+    for (const law of laws) expect(lawOf(lawParts[law].order, lawParts[law].preference), law).toBe(law);
+    for (const order of orders) for (const preference of preferences) expect(laws, `${order}, ${preference}`).toContain(lawOf(order, preference));
+    expect(lawOf('elective', 'female-line')).toBe('elective');
+    expect(lawOf('seniority', 'male-line')).toBe('seniority');
+    expect(lawOf('primogeniture', 'female-line')).toBe('enatic');
+  });
+
+  it('shows every law once, and names each differently', () => {
+    expect([...lawsInOrder].sort()).toEqual([...laws].sort());
+    expect(new Set(laws.map((law) => lawNames[law])).size).toBe(laws.length);
+  });
+
+  it('keeps the numbers that links made before the new laws carry', () => {
+    expect(laws.slice(0, 5)).toEqual(['absolute', 'male-preference', 'agnatic', 'seniority', 'elective']);
+  });
+
+  it('knows which laws tell sons from daughters', () => {
+    expect(laws.filter((law) => onlySex(law) === 'm')).toEqual(['agnatic', 'seniority']);
+    expect(laws.filter((law) => onlySex(law) === 'f')).toEqual(['enatic', 'enatic-seniority']);
+    expect(laws.filter((law) => firstSex(law) === undefined)).toEqual(['absolute', 'elective', 'absolute-seniority']);
   });
 });
 
@@ -256,6 +370,25 @@ describe('sex not stated', () => {
     expect(excluded(t)).toEqual({ b: 'sex-unknown', d: 'sex-unknown via b' });
     expect(reasonText(t, lineOfSuccession(t).excluded[0]!)).toBe('sex not stated, and this law needs it');
   });
+
+  it('counts as not a daughter under female-preference, and shuts the line out under the laws of the female line', () => {
+    const queens = (law: Tree['law']) =>
+      makeTree({
+        house: 'House of Test',
+        law,
+        reigning: 'a',
+        people: [
+          person('a', '', 'Anselma', 'f', '1950'),
+          person('b', '', 'Blake', 'x', '1975', { parent: 'a' }),
+          person('c', '', 'Corinna', 'f', '1978', { parent: 'a' }),
+          person('d', '', 'Dalia', 'f', '2000', { parent: 'b' }),
+        ],
+      });
+    expect(line(queens('female-preference'))).toEqual(['c', 'b', 'd']);
+    expect(line(queens('enatic'))).toEqual(['c']);
+    expect(excluded(queens('enatic'))).toEqual({ b: 'sex-unknown', d: 'sex-unknown via b' });
+    expect(line(queens('enatic-seniority'))).toEqual(['c']);
+  });
 });
 
 describe('tangled trees', () => {
@@ -331,6 +464,21 @@ describe('the founder, when not set', () => {
     delete tree.people.find((p) => p.id === 'teomir1')!.reignFrom;
     expect(defaultFounder(tree)).toBe('teomir1');
     expect(defaultFounder({ ...tree, law: 'absolute' })).toBe('teomir1');
+  });
+
+  it('prefers a woman under the laws of the female line', () => {
+    // Neither of the old couple reigned in this telling, so only the law can choose between them.
+    const tree = ilvane('enatic');
+    delete tree.founder;
+    delete tree.people.find((p) => p.id === 'oriel')!.reignFrom;
+    delete tree.people.find((p) => p.id === 'oriel')!.reignTo;
+    const dain = tree.people.findIndex((p) => p.id === 'dain');
+    const oriel = tree.people.findIndex((p) => p.id === 'oriel');
+    // Put the consort first, so that being added first would otherwise make him the founder.
+    [tree.people[dain], tree.people[oriel]] = [tree.people[oriel]!, tree.people[dain]!];
+    expect(defaultFounder({ ...tree, law: 'absolute' })).toBe('dain');
+    expect(defaultFounder(tree)).toBe('oriel');
+    expect(defaultFounder({ ...tree, law: 'enatic-seniority' })).toBe('oriel');
   });
 
   it('is the reigning person when they have no parents in the tree', () => {

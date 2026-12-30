@@ -16,7 +16,7 @@ export const site = defineSite({
   // What Dynasty does, for the About window on every page: the tool's own words, not the search snippet.
   // It has no keyboard shortcuts of its own (the arrow keys in the tree belong to the tree), so no `keys`.
   about: [
-    'Draw a royal or noble house, give it one of five succession laws, and Dynasty lays out the family tree, works out the line of succession and marks the heir. It lists anyone left out of the line with the reason, and points out dates that can’t be.',
+    'Draw a royal or noble house, give it one of eleven succession laws, and Dynasty lays out the family tree, works out the line of succession and marks the heir. It lists anyone left out of the line with the reason, and points out dates that can’t be.',
     'Start from an example or a random house, then ask “what if”: have someone die, abdicate, renounce or marry out, and see who would reign. It is the safest way to kill off a king. Take the house away as a picture, as Markdown or wikitext, or as a GEDCOM file for genealogy programs.',
   ],
   pages: [

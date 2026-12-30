@@ -2,7 +2,7 @@
  * Things worth a gentle word: dates that can't be, a reigning person who has died, a person who
  * is their own ancestor. None of them stops the tool; a story is allowed its oddities.
  */
-import { ancestorsOf, dateParts, descendantsOf, displayName, indexTree, isDead, type Tree, type TreeIndex } from './model';
+import { ancestorsOf, dateParts, descendantsOf, displayName, firstSex, indexTree, isDead, type Tree, type TreeIndex } from './model';
 import { lineOfSuccession } from './succession';
 
 export type NoteCode =
@@ -131,7 +131,7 @@ export function checkTree(tree: Tree): Note[] {
     } else if (succession.heir === undefined) {
       hints.push({ code: 'no-heir', kind: 'hint', people: [], text: 'There is no heir: nobody living has a place in the line.' });
     }
-    if (tree.law !== 'absolute' && tree.law !== 'elective' && succession.founder !== undefined) {
+    if (firstSex(tree.law) !== undefined && succession.founder !== undefined) {
       const unknown = [succession.founder, ...descendantsOf(index, succession.founder)].filter((id) => {
         const p = index.person.get(id);
         return p !== undefined && p.sex === 'x' && !isDead(p);

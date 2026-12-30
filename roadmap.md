@@ -1,40 +1,56 @@
 # Roadmap
 
-Dynasty draws family trees for fictional royal and noble houses and works out who inherits, at dynasty.eurth.org. It is door 6 of Eurth's 2026 advent calendar and opens on 15 December 2026 at 00:00 Europe/Brussels.
+Dynasty draws family trees for fictional royal and noble houses and works out who inherits, at [dynasty.eurth.org](https://dynasty.eurth.org). It was door 6 of Eurth's 2026 advent calendar and opened on 15 December 2026.
 
 Three parts: what comes next, what each release added (newest first), and what's not planned.
 
 ## Where to pick up
 
-**28 November 2026.** Dynasty is built, brought up to the handbook of @eurth/style 1.11.0, and waiting for its door. `npm run check` (pages and components), `npm run build`, `npm test` (290 tests, the suite's own checks and its "Adopted" checks included), `npm run axe` (five pages, both themes, no findings) and `npm run smoke` all pass. A build made for the door's time (`EURTH_BUILD_TIME=2026-12-15T00:00:00+01:00`) passes too. Nothing is deployed, and nothing will be until the launch workflow runs.
+**30 December 2026.** Live, on @eurth/style 1.18.0 and @eurth/profile 1.1.1, at 0.3.0: eleven succession laws (issue 5) and the suite's shared layouts (issue 2). `npm run check`, `npm run build`, `npm test` (317 tests), `npm run axe` (five pages, both themes, no findings) and `npm run smoke` all pass. The pages were looked at in a browser at desktop and phone width, in both themes. Every push to `main` that passes is deployed; the nightly run keeps the two packages up to date and files an issue here if new ones fail the checks.
 
-**2 December 2026.** On @eurth/style 1.15.1, with its About text written (0.2.2). The same five commands pass: check, build, test (290 tests), axe (five pages, both themes, no findings) and smoke. Only the About text was done; the rest of what the handbook added between 1.11.0 and 1.15.1 has not been gone through.
-
-Before picking this up again: `git pull` and `npm ci` (the nightly run moves the lockfile), then read `node_modules/@eurth/style/roadmap.md` and `HANDBOOK.md` for what has changed since 1.11.0. The handbook moved from 1.0.0 to 1.11.0 in eight days and added duties for every tool; it may again.
+Before picking this up again: `git pull` and `npm ci` (the nightly run moves the lockfile), then read `node_modules/@eurth/style/roadmap.md` and `HANDBOOK.md` for what has changed since 1.18.0. The handbook adds duties for every tool often.
 
 Astro needs Node 22.23 or later. On this machine: `export PATH="/opt/homebrew/opt/node@26/bin:$PATH"`.
 
 ## Next
 
-- **The launch holds its own door (5 December 2026).** GitHub starts scheduled runs hours late, so `launch.yml` is now scheduled every half hour from noon on 13 December to noon on 15 December, and the suite's doorkeeper (`@eurth/style` 1.16.0) lets the first run that arrives hold the door and open it at 00:00 on the minute. Nothing to do by hand on the night. Still to do once: a rehearsal, `gh workflow run launch.yml -f rehearsal=+4`, which walks the whole path with a pretend door and deploys nothing.
 ### Waiting on Stijn
 
-- **The profile schema.** @eurth/profile describes `dynasty` as names only (house, law, monarch, heir, succession), and the handbook asks sections to stay small. The brief asks for the whole tree in the file, so Dynasty keeps it under keys of its own in its section (`people`, `relations`, `rules`, `reigning`, `founder`, `picks`, `lawId`, `realm`, `format`), which the schema allows. To propose to @eurth/profile, so that the schema describes them; or to be told to do it differently.
+- **The profile schema.** @eurth/profile describes `dynasty` as names only (house, law, monarch, heir, succession), and the handbook asks sections to stay small. The brief asks for the whole tree in the file, so Dynasty keeps it under keys of its own in its section (`people`, `relations`, `rules`, `reigning`, `founder`, `picks`, `lawId`, `realm`, `format`), which the schema allows. Proposing them to @eurth/profile was put to Stijn, who said not now (28 November 2026).
+- **What the shared layouts lack, for eurth-style.** Moving onto them (0.3.0) left four small things that are still Dynasty's own. They are to be raised in eurth-org/eurth-style, which is Stijn's to ask for:
+  - A glossary term's picture can't be a link. Dynasty's small diagrams used to open in the tree; in `GlossaryPage` they are pictures only.
+  - The `before` slot of `GlossaryPage` and `GalleryPage` leaves no room under what is put in it. Dynasty's line on how to read the pictures has one rule of its own for that (`.dy-key` in `src/styles/drawing.css`).
+  - There is no class for several short fields side by side in a card, as many as fit. The person editor keeps one grid rule (`.fields` in `src/tool/PersonEditor.svelte`).
+  - `Section` can't be closed. The person editor is a card written by hand, with the suite's classes, so that it can carry its Close button.
 
-### Before the door
+### To check by hand
 
-- **The launch.** The launch workflow starts at 22:30 UTC on 14 December, builds, waits for `LAUNCH_AT` and deploys. If it hasn't started by 22:45 UTC, start it by hand. Afterwards, delete `.github/workflows/launch.yml`.
 - **The wiki templates, on IIWiki itself.** The Tree chart, Family tree and Ahnentafel exports follow Wikipedia's templates of those names, tile for tile, and the tests check that every line joins up. IIWiki refuses automated requests, so nobody has yet pasted one into an IIWiki page: do that once with an example house, and say if a parameter (`summary`, `boxstyle_`, `collapsed`) is spelt differently there.
-- **A look by eye.** The pages were looked at as screenshots at desktop width, and measured at phone width (no sideways scrolling). The crown's flight has still not been watched, and nobody has used the tool on a real phone. Worth five minutes with `npm run preview`.
+- **A look by eye.** The crown's flight has still not been watched, and nobody has used the tool on a real phone.
 
-### After launch
+### Later
 
+- **Matrilineal succession through men** (the sister's son, as in Travancore and among the Ashanti): descent reckoned through mothers, with men on the throne. It is not one of the eleven laws; the guide says so and points to an elective law for now.
 - A tighter layout: families are each given their own band, which is safe but wide. Let neighbouring branches tuck under one another.
 - Regents: say who governs for a reigning child, and until when.
 - Reorder siblings who have no birth years, and twins.
 - More than one set of parents for a person (by birth and by adoption), as GEDCOM allows.
 - Semi-Salic succession: the male line first, then the nearest woman when it fails.
 - A sharing image per tree (a Worker would draw it; ask first, since it leaves "static assets only").
+
+## 30 December 2026: eleven laws, and the shared layouts (0.3.0)
+
+Two issues from this repository: 5, asked for on Discord (matrilineal primogeniture, then female-preference and cognatic primogeniture and more kinds of seniority), and 2 (the layouts of @eurth/style 1.13.0).
+
+- **A law is two choices** (feedback log, 12): how the crown passes (primogeniture, seniority, elective) and how sons and daughters stand (alike, sons first, daughters first, male line only, female line only). That makes eleven laws where there were five. New: female-preference primogeniture, matrilineal primogeniture (women in the female line only, also called enatic or uterine), and seniority that is absolute, male-preference, female-preference or matrilineal. Cognatic primogeniture is what Dynasty calls male-preference primogeniture, and now says so. The law's name and a line about it stand under the two choices.
+- **Old links keep their law.** A link stores the law as a number; the new laws were added after the old five, and a test holds the first five in place.
+- **A house of queens:** the House of Ilvane, Queendom of Maristead, a seventh example, since a house founded by a king has nobody in line under the laws of the female line. Six more worked examples in the guide, each checked against the engine by the tests, as the first twelve are.
+- **The guide** explains female-preference and matrilineal primogeniture and seniority for daughters too, says plainly which of these history used (the Rain Queens of the Balobedu) and which are for fiction, and tells matrilineal primogeniture from matrilineal succession, where a man is followed by his sister's son. Five new glossary terms, three with a diagram.
+- **What if** names every law that would give another answer, grouped by answer, in place of one line for each law; a law of one line only says nothing about a house whose founder is not of that line. A Random house draws its law from all ten that are not elective.
+- **Someone left out for being a man** is told so: "the law passes over men", or "descends through a man".
+- **The suite's layouts** (feedback log, 13): the start page is `MakerPage`; the tool sits in `MakerLayout` with the tree on the left at 1.8, each group of settings a `Section`, the downloads a `Downloads` row, and "Save & share" and "Export" the suite's two cards; the guide, glossary and examples are `GuidePage`, `GlossaryPage` and `GalleryPage`, with their terms and tiles as data. The tool's own styles no longer place anything: no grid, no stacked columns, no media query. What is left is the look of the line of succession and the heir's ring. `Site.astro` is gone; a small `Thanks.astro` carries Dynasty's two lines for the footer. What the layouts could not do is listed under "Next".
+- **Changed with it:** the glossary and the examples end with a next step; the glossary's pictures no longer open in the tree (the layout has no link for them); the zoom slider takes the card's width with "Fit to the width" under it; a tile on the examples page says everything in one paragraph.
+- **Housekeeping:** the nightly run may now file an issue here when new packages fail the checks (`issues: write`); `launch.yml` is deleted, its door having opened; the README no longer asks anyone to keep the secret.
 
 ## 2 December 2026: About, in its own words (0.2.2)
 

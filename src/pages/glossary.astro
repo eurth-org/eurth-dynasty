@@ -1,70 +1,40 @@
 ---
-// The glossary: each term a card with an id to link to and, where one helps, a small diagram
-// drawn by the tool's own code. The whole set is given to search engines as a DefinedTermSet.
-import { definedTermSet } from '@eurth/style/build';
-import PageHead from '@eurth/style/components/PageHead.astro';
+// The glossary: GlossaryPage lays the terms out as cards, each with an id to link to and, where
+// one helps, a small diagram, and gives the whole set to search engines as a DefinedTermSet.
+// This file gives the terms and the pictures, which the tool's own code draws.
+import GlossaryPage from '@eurth/style/components/GlossaryPage.astro';
 import { site } from '../../eurth.config.mjs';
+import mark from '../assets/mark.svg?raw';
 import Diagram from '../components/Diagram.astro';
-import Site from '../components/Site.astro';
-import { glossary, termById } from '../content/glossary';
+import Thanks from '../components/Thanks.astro';
+import { diagramArt } from '../content/art';
+import { glossary } from '../content/glossary';
 import { pictures } from '../content/pictures';
 import { DIAGRAM_KEY } from '../dynasty/diagram';
-import { encodeTree, LINK_PARAM } from '../dynasty/link';
+import '../styles/drawing.css';
 
-const title = 'Glossary of succession and genealogy terms';
-const open = (id: string) => `/?${LINK_PARAM}=${encodeTree(pictures[id]!)}`;
+const art = Object.fromEntries(Object.entries(pictures).map(([id, tree]) => [id, diagramArt(tree, `term-${id}`)]));
 ---
 
-<Site
-  title={title}
+<GlossaryPage
+  site={site}
+  title="Glossary of succession and genealogy terms"
   description={`${glossary.length} words of royal succession and family trees, explained in a sentence or two each: from abdication and agnate to tanistry and usurper.`}
-  crumbs={[{ name: 'Glossary', path: '/glossary/' }]}
-  jsonld={[definedTermSet(site, { name: title, path: '/glossary/', terms: glossary.map(({ id, term, definition }) => ({ id, term, definition })) })]}
+  terms={glossary}
+  art={art}
+  next={{ label: 'Open the tree' }}
 >
-  <PageHead site={site} kicker="Glossary" title={title}>
-    <Fragment slot="lead">
-      The words of crowns and family trees, in a sentence or two each. The <a href="/guide/">guide</a> shows how they fit together, the
-      <a href="/examples/">examples</a> show them at work, and the <a href="/">tree</a> is where you use them.
-    </Fragment>
-    <Diagram slot="art" tree={pictures['cadet-branch']!} id="head" />
-  </PageHead>
-  <p class="eu-help key">How to read the pictures: {DIAGRAM_KEY.charAt(0).toLowerCase() + DIAGRAM_KEY.slice(1)} Each one opens in the tree.</p>
-  <dl class="eu-terms">
-    {
-      glossary.map((entry) => (
-        <div class="eu-term" id={entry.id}>
-          <dt>{entry.term}</dt>
-          <dd>
-            {pictures[entry.id] && (
-              <div class="eu-term-art">
-                <a href={open(entry.id)}>
-                  <Diagram tree={pictures[entry.id]!} id={`term-${entry.id}`} />
-                </a>
-              </div>
-            )}
-            <span>{entry.definition}</span>
-            {entry.see?.length ? (
-              <span class="eu-muted see">
-                {' '}
-                See also{' '}
-                {entry.see.map((id, i) => (
-                  <>
-                    {i > 0 && (i === entry.see!.length - 1 ? ' and ' : ', ')}
-                    <a href={`#${id}`}>{termById(id)!.term.toLowerCase()}</a>
-                  </>
-                ))}
-                .
-              </span>
-            ) : null}
-          </dd>
-        </div>
-      ))
-    }
-  </dl>
-</Site>
-
-<style>
-  .key {
-    margin: 0 0 var(--space-4);
-  }
-</style>
+  <!-- Dynasty's own mark: a gold crown struck with the Eurth yurt, in the darker gold of the crown's edge. -->
+  <Fragment slot="mark" set:html={mark} />
+  <Fragment slot="lead">
+    The words of crowns and family trees, in a sentence or two each. The <a href="/guide/">guide</a> shows how they fit together, the
+    <a href="/examples/">examples</a> show them at work, and the <a href="/">tree</a> is where you use them.
+  </Fragment>
+  <Diagram slot="art" tree={pictures['cadet-branch']!} id="head" />
+  <p slot="before" class="eu-help dy-key">How to read the pictures: {DIAGRAM_KEY.charAt(0).toLowerCase() + DIAGRAM_KEY.slice(1)}</p>
+  <Fragment slot="next">
+    Open the tree and put the words to use, or start from one of the <a href="/examples/">examples</a>. When your house has an heir, a spare and a grievance, give it a
+    country: <a href="https://eurth.org">Eurth</a> has a world for it to live in.
+  </Fragment>
+  <Thanks slot="thanks" />
+</GlossaryPage>

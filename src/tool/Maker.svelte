@@ -9,10 +9,10 @@
    *     the old ones, in memory, for this visit.
    *   - The line of succession is worked out again on every change. The heir has a word and a
    *     ring, in the tree and in the list.
-   *   - Settings that belong together share a card under a heading with an icon; the three on
-   *     the side are steps, so each has its number. The results are cards too.
-   *   - A result leaves in two cards, as in Governmint: "Save & share" (the link, the picture,
-   *     the profile file) and "Export" (the house as text: Markdown, wikitext, GEDCOM).
+   *   - The layout is the suite's (MakerLayout and its parts): the tree leads on the left, the
+   *     three steps, the line and What if stand beside it, and the result leaves in two cards,
+   *     "Save & share" and "Export". The styles at the foot are only what this tool alone has:
+   *     the line of succession, the heir's ring, and a name that is a button.
    */
   import { faMarkdown, faWikipediaW } from '@fortawesome/free-brands-svg-icons';
   import {
@@ -23,26 +23,28 @@
     faCrown,
     faEraser,
     faFileCode,
-    faFileExport,
     faFileImport,
     faLandmark,
     faListOl,
     faRotateLeft,
     faRotateRight,
     faScaleBalanced,
-    faShareNodes,
     faSitemap,
     faXmark,
   } from '@fortawesome/free-solid-svg-icons';
   import { createProfile, getSection, setSection, type EurthProfile } from '@eurth/profile';
   import ProfileButtons from '@eurth/profile/ProfileButtons.svelte';
   import { download, fileSlug, getPrefs, niceWatcher, onPrefs, pictureFilename, PICTURE_SIZES, stateToLocation, svgToPicture, toast } from '@eurth/style';
-  import ExportPanel, { type ExportFormat } from '@eurth/style/components/ExportPanel.svelte';
+  import Downloads, { type DownloadItem } from '@eurth/style/components/Downloads.svelte';
+  import ExportCard from '@eurth/style/components/ExportCard.svelte';
+  import type { ExportFormat } from '@eurth/style/components/ExportPanel.svelte';
   import Icon from '@eurth/style/components/Icon.svelte';
   import Line from '@eurth/style/components/Line.svelte';
+  import MakerLayout from '@eurth/style/components/MakerLayout.svelte';
   import RandomButton from '@eurth/style/components/RandomButton.svelte';
-  import ShareButtons from '@eurth/style/components/ShareButtons.svelte';
-  import { lineAlert, lineArrowsDiagonal, lineChevronDoubleRight, lineDownloadOutline, lineLightbulb, linePersonAdd } from '@eurth/style/line';
+  import SaveShareCard from '@eurth/style/components/SaveShareCard.svelte';
+  import Section from '@eurth/style/components/Section.svelte';
+  import { lineAlert, lineArrowsDiagonal, lineChevronDoubleRight, lineLightbulb, linePersonAdd } from '@eurth/style/line';
   import { onMount, tick } from 'svelte';
   import { describeLine, summarise } from '../dynasty/describe';
   import { addPerson, addPick, movePick, removePick, startTree, updateHouse } from '../dynasty/edit';
@@ -50,7 +52,7 @@
   import { fromGedcom, toGedcom } from '../dynasty/gedcom';
   import { encodeTree, LINK_PARAM, LINK_VERSION, MAX_STATE, packTree, treeFromSearch } from '../dynasty/link';
   import { toMarkdown } from '../dynasty/markdown';
-  import { displayName, indexTree, isDead, lawHints, lawNames, laws, MAX_NAME, type Exclusions, type Law, type Tree } from '../dynasty/model';
+  import { displayName, indexTree, isDead, lawHints, lawNames, lawOf, lawParts, MAX_NAME, orderHints, orderNames, orders, preferenceNames, preferences, type Exclusions, type Order, type Preference, type Tree } from '../dynasty/model';
   import { fromSection, hasTree, toSection } from '../dynasty/profile';
   import { randomTree } from '../dynasty/random';
   import { drawingLayout, treeSvg } from '../dynasty/render';
@@ -173,9 +175,10 @@
     view?.centre();
   }
 
+  /** The zoom at which the whole tree is as wide as its frame, where a card can still be pressed. */
   function fit() {
     if (!stageWidth || !layout.width) return;
-    zoom = Math.max(65, Math.min(100, Math.floor(((stageWidth - 52) / layout.width) * 100)));
+    zoom = Math.max(65, Math.min(100, Math.floor(((stageWidth - 4) / layout.width) * 100)));
   }
 
   function select(id: string | undefined) {
@@ -231,6 +234,16 @@
     hadGrandparent = has;
   });
 
+  // A law is two choices. Under an elective law the second does nothing, so the one made before
+  // is kept for when the first choice changes back.
+  const parts = $derived(lawParts[tree.law]);
+  let keptPreference = $state<Preference>('alike');
+  $effect(() => {
+    if (parts.order !== 'elective') keptPreference = parts.preference;
+  });
+  const setOrder = (order: Order) => commit(updateHouse(tree, { law: lawOf(order, parts.order === 'elective' ? keptPreference : parts.preference) }));
+  const setPreference = (preference: Preference) => commit(updateHouse(tree, { law: lawOf(parts.order, preference) }));
+
   function setRule(rule: keyof Exclusions, on: boolean) {
     commit(updateHouse(tree, { exclude: { [rule]: on } }));
   }
@@ -242,23 +255,25 @@
     { key: 'adopted', label: 'Adopted' },
   ];
 
-  // The picture itself, to keep.
+  // The picture itself, to keep. A failure is caught by the Downloads row, which says so.
   async function savePicture(type: 'image/png' | 'image/webp') {
     const preset = PICTURE_SIZES.find((entry) => entry.id === size);
     // As drawn: twice life size, so it stays sharp, but never so large that a browser refuses.
     const scale = Math.min(2, 8000 / Math.max(pictureSize.width, pictureSize.height));
     const width = preset?.width ?? Math.round(pictureSize.width * scale);
     const height = preset?.height ?? Math.round(pictureSize.height * scale);
-    try {
-      const made = await svgToPicture(picture, { width, height, type, background: palette.surface });
-      // Named for what the browser made: Safari hands back a PNG when asked for WebP.
-      const file = pictureFilename(`${slug}-family-tree`, made, type);
-      download(made, file.filename);
-      if (file.note) toast(file.note);
-    } catch {
-      toast('The picture could not be made. Try the SVG, which always works.');
-    }
+    const made = await svgToPicture(picture, { width, height, type, background: palette.surface });
+    // Named for what the browser made: Safari hands back a PNG when asked for WebP.
+    const file = pictureFilename(`${slug}-family-tree`, made, type);
+    download(made, file.filename);
+    if (file.note) toast(file.note);
   }
+
+  const downloads: DownloadItem[] = [
+    { label: 'SVG', save: () => download(picture, `${slug}-family-tree.svg`, 'image/svg+xml') },
+    { label: 'PNG', save: () => savePicture('image/png') },
+    { label: 'WebP', save: () => savePicture('image/webp') },
+  ];
 
   async function loadGedcom(input: HTMLInputElement) {
     const file = input.files?.[0];
@@ -292,47 +307,44 @@
   });
 </script>
 
-<div class="maker">
-  <div class="stage" bind:clientWidth={stageWidth}>
-    <!-- The tool's own actions, in its own toolbar. Random and Start again throw work away, so
-         each says so first. -->
-    <div class="eu-row">
-      <RandomButton onrandom={() => open(randomTree(), 'A house nobody has heard of. Yet.', false)} guard={touched} what="family tree" tip="A random house, with a law drawn by lot" />
-      <button type="button" class="eu-btn" data-click="bounce" onclick={add}><Line icon={linePersonAdd} /> Add a person</button>
-      <button type="button" class="eu-btn eu-btn--icon" aria-label="Undo" data-tip="Undo" data-click="spin" disabled={!past.length} onclick={undo}><Icon icon={faRotateLeft} /></button>
-      <button type="button" class="eu-btn eu-btn--icon" aria-label="Redo" data-tip="Redo" data-click="spin" disabled={!future.length} onclick={redo}><Icon icon={faRotateRight} /></button>
-      <button
-        type="button"
-        class={['eu-btn', touched && 'eu-btn--risky']}
-        data-click="swing-left"
-        data-tip={touched ? 'Clears your family tree' : undefined}
-        onclick={() => open(startTree(), 'A clean slate, and one person on it.', false)}
-      >
-        <Icon icon={faEraser} /> Start again
-      </button>
-    </div>
+<MakerLayout resultLeft resultWidth={1.8} resultLabel="Family tree of {houseName}">
+  <!-- The tool's own actions. Random and Start again throw work away, so each says so first. -->
+  {#snippet toolbar()}
+    <RandomButton onrandom={() => open(randomTree(), 'A house nobody has heard of. Yet.', false)} guard={touched} what="family tree" tip="A random house, with a law drawn by lot" />
+    <button type="button" class="eu-btn" data-click="bounce" onclick={add}><Line icon={linePersonAdd} /> Add a person</button>
+    <button type="button" class="eu-btn eu-btn--icon" aria-label="Undo" data-tip="Undo" data-click="spin" disabled={!past.length} onclick={undo}><Icon icon={faRotateLeft} /></button>
+    <button type="button" class="eu-btn eu-btn--icon" aria-label="Redo" data-tip="Redo" data-click="spin" disabled={!future.length} onclick={redo}><Icon icon={faRotateRight} /></button>
+    <button
+      type="button"
+      class={['eu-btn', touched && 'eu-btn--risky']}
+      data-click="swing-left"
+      data-tip={touched ? 'Clears your family tree' : undefined}
+      onclick={() => open(startTree(), 'A clean slate, and one person on it.', false)}
+    >
+      <Icon icon={faEraser} /> Start again
+    </button>
+  {/snippet}
 
-    <section class="eu-card" aria-labelledby="tree-title">
-      <h2 class="eu-card-title" id="tree-title">
-        <Icon icon={faSitemap} />
-        {houseName}
-        <span class="eu-count">{tree.people.length} {tree.people.length === 1 ? 'person' : 'people'}</span>
-      </h2>
-      <TreeView bind:this={view} {tree} {layout} {succession} zoom={zoom / 100} {selected} onselect={select} label="Family tree of {houseName}" />
+  {#snippet result()}
+    <Section title={houseName} icon={faSitemap} count="{tree.people.length} {tree.people.length === 1 ? 'person' : 'people'}" id="tree">
+      <!-- Measured, so that Fit knows how wide the tree may be. -->
+      <div bind:clientWidth={stageWidth}>
+        <TreeView bind:this={view} {tree} {layout} {succession} zoom={zoom / 100} {selected} onselect={select} label="Family tree of {houseName}" />
+      </div>
 
-      <div class="eu-row zoom">
-        <label class="eu-field zoom-field">
-          <span class="eu-label">Zoom: <output class="eu-data">{zoom}%</output></span>
-          <input bind:this={slider} class="eu-range" type="range" min="65" max="200" step="1" bind:value={zoom} style:--fill="{((zoom - 65) / 135) * 100}%" />
-        </label>
-        <button type="button" class="eu-btn" data-click="pop" onclick={fit}><Line icon={lineArrowsDiagonal} /> Fit</button>
+      <label class="eu-field">
+        <span class="eu-label">Zoom: <output class="eu-data">{zoom}%</output></span>
+        <input bind:this={slider} class="eu-range" type="range" min="65" max="200" step="1" bind:value={zoom} style:--fill="{((zoom - 65) / 135) * 100}%" />
+      </label>
+      <div class="eu-row">
+        <button type="button" class="eu-btn" data-click="pop" onclick={fit}><Line icon={lineArrowsDiagonal} /> Fit to the width</button>
       </div>
       <p class="eu-help">Pick a person to edit them. The arrow keys move from one to the next; a dashed line leads to a child who was adopted or born outside marriage.</p>
 
       {#if notes.length}
         <ul class="notes" aria-label="Things to check">
           {#each notes as note, i (i)}
-            <li class:problem={note.kind === 'problem'}>
+            <li class={['eu-row', note.kind === 'problem' && 'problem']}>
               <Line icon={note.kind === 'problem' ? lineAlert : lineLightbulb} />
               <span><strong>{note.kind === 'problem' ? 'Check:' : 'Tip:'}</strong> {note.text}</span>
               {#if note.people[0]}
@@ -344,12 +356,8 @@
       {/if}
 
       <!-- The picture itself, to keep: beside the picture. -->
-      <div class="eu-row downloads">
-        <span class="eu-help">Download as</span>
-        <button type="button" class="eu-btn" data-click="bounce" onclick={() => download(picture, `${slug}-family-tree.svg`, 'image/svg+xml')}><Line icon={lineDownloadOutline} /> SVG</button>
-        <button type="button" class="eu-btn" data-click="bounce" onclick={() => savePicture('image/png')}><Line icon={lineDownloadOutline} /> PNG</button>
-        <button type="button" class="eu-btn" data-click="bounce" onclick={() => savePicture('image/webp')}><Line icon={lineDownloadOutline} /> WebP</button>
-        <label class="eu-field size">
+      <Downloads items={downloads} failed="The picture could not be made. Try the SVG, which always works.">
+        <label class="eu-field">
           <span class="eu-label">Picture size</span>
           <select class="eu-select" bind:value={size}>
             <option value="drawn">As drawn</option>
@@ -358,119 +366,97 @@
             {/each}
           </select>
         </label>
-      </div>
-    </section>
+      </Downloads>
+    </Section>
 
     {#if selected !== undefined && index.person.has(selected)}
       <PersonEditor {tree} id={selected} {commit} onselect={select} onclose={() => (selected = undefined)} />
     {/if}
+  {/snippet}
 
-    <!-- Two cards, as in Governmint: "Save & share" keeps the tree or passes it on; "Export"
-         hands the house over as text, in the formats other places take. -->
-    <section class="eu-card" aria-labelledby="share-title">
-      <h2 class="eu-card-title" id="share-title"><Icon icon={faShareNodes} /> Save &amp; share</h2>
-      <ShareButtons
-        url={link}
-        title="{houseName}: {lawNames[tree.law].toLowerCase()}"
-        text="{summarise(tree, succession, index)} Made with {siteName}."
-        description={() => describeLine(tree, succession, index)}
-        markdown={() => toMarkdown(tree, fits ? link : undefined, succession, index)}
-        picture={() => svgToPicture(picture, { width: 1200, height: 630, background: palette.surface })}
-        heading="Share {houseName}"
-        said={{ link: fits ? 'Link copied: the whole family is in it.' : 'Link copied, but this tree is too big to ride in it. Save the profile file as well.', description: 'The line of succession is copied, as text.' }}
-      >
-        <ProfileButtons profile={saved} onload={loaded} onerror={(errors) => toast(`That file isn’t a nation profile we can read${errors[0]?.message ? ` (${errors[0].message.replace(/\.$/, '')})` : ''}. Pick one that ends in .eurth.json.`)} />
-        <button type="button" class="eu-btn" data-click="bounce" onclick={() => gedcomInput?.click()}><Icon icon={faFileImport} /> Load GEDCOM</button>
-        <!-- Hidden: the button beside it opens the file picker. -->
-        <input bind:this={gedcomInput} hidden type="file" accept=".ged,.gedcom,text/plain" onchange={(e) => loadGedcom(e.currentTarget)} />
-      </ShareButtons>
-      {#if fits}
-        <p class="eu-help">
-          The link holds the whole tree, so it brings this family back exactly. The profile file holds it too, and carries your nation from one Eurth tool to the next. Nothing is
-          kept in this browser.
-        </p>
-      {:else}
-        <p class="eu-help caution"><Line icon={lineAlert} /> This tree is too big for a link. Save the profile file to keep it: that file brings it back for editing. Nothing is kept in this browser.</p>
-      {/if}
-    </section>
+  {#snippet settings()}
+    <Section title="The house" icon={faLandmark} step={1}>
+      <label class="eu-field">
+        <span class="eu-label">House</span>
+        <input class="eu-input" value={tree.house} maxlength={MAX_NAME} autocomplete="off" placeholder="House of…" onchange={(e) => commit(updateHouse(tree, { house: e.currentTarget.value }))} />
+      </label>
+      <label class="eu-field">
+        <span class="eu-label">Realm</span>
+        <input class="eu-input" value={tree.realm ?? ''} maxlength={MAX_NAME} autocomplete="off" placeholder="Kingdom of…" onchange={(e) => commit(updateHouse(tree, { realm: e.currentTarget.value }))} />
+      </label>
+    </Section>
 
-    <section class="eu-card" aria-labelledby="export-title">
-      <h2 class="eu-card-title" id="export-title"><Icon icon={faFileExport} /> Export</h2>
-      <ExportPanel name={slug} {formats} />
-    </section>
-  </div>
+    <Section title="The law" icon={faScaleBalanced} step={2}>
+      <!-- A law is two choices: how the crown passes, and how sons and daughters stand. -->
+      <fieldset class="eu-options">
+        <legend class="eu-label">How the crown passes</legend>
+        <div class="eu-row">
+          {#each orders as order (order)}
+            <label class="eu-pill" data-tip={orderHints[order]}>
+              <input type="radio" name="order" value={order} checked={parts.order === order} onchange={() => setOrder(order)} />
+              <span class="eu-check"><Icon icon={faCheck} /></span>
+              {orderNames[order]}
+            </label>
+          {/each}
+        </div>
+      </fieldset>
 
-  <div class="side">
-    <form class="steps" onsubmit={(e) => e.preventDefault()}>
-      <section class="eu-card" aria-labelledby="house-title">
-        <h2 class="eu-card-title" id="house-title"><span class="eu-step">1</span><Icon icon={faLandmark} /> The house</h2>
-        <label class="eu-field">
-          <span class="eu-label">House</span>
-          <input class="eu-input" value={tree.house} maxlength={MAX_NAME} autocomplete="off" placeholder="House of…" onchange={(e) => commit(updateHouse(tree, { house: e.currentTarget.value }))} />
-        </label>
-        <label class="eu-field">
-          <span class="eu-label">Realm</span>
-          <input class="eu-input" value={tree.realm ?? ''} maxlength={MAX_NAME} autocomplete="off" placeholder="Kingdom of…" onchange={(e) => commit(updateHouse(tree, { realm: e.currentTarget.value }))} />
-        </label>
-      </section>
-
-      <section class="eu-card" aria-labelledby="law-title">
-        <h2 class="eu-card-title" id="law-title"><span class="eu-step">2</span><Icon icon={faScaleBalanced} /> The law</h2>
-        <fieldset class="options">
-          <legend class="eu-label">Succession law</legend>
-          <div class="laws">
-            {#each laws as law (law)}
-              <label class="eu-pill law">
-                <input type="radio" name="law" value={law} checked={tree.law === law} onchange={() => commit(updateHouse(tree, { law: law as Law }))} />
-                <span class="eu-check"><Icon icon={faCheck} /></span>
-                {lawNames[law]}
-              </label>
-            {/each}
-          </div>
-          <p class="eu-help">{lawHints[tree.law]} <a href="/guide/#{tree.law}">How it works</a></p>
-        </fieldset>
-
-        <fieldset class="options">
-          <legend class="eu-label">Left out of the line</legend>
+      {#if parts.order !== 'elective'}
+        <fieldset class="eu-options">
+          <legend class="eu-label">Sons and daughters</legend>
           <div class="eu-row">
-            {#each rules as rule (rule.key)}
+            {#each preferences as preference (preference)}
               <label class="eu-pill">
-                <input type="checkbox" checked={tree.exclude[rule.key]} onchange={(e) => setRule(rule.key, e.currentTarget.checked)} />
+                <input type="radio" name="preference" value={preference} checked={parts.preference === preference} onchange={() => setPreference(preference)} />
                 <span class="eu-check"><Icon icon={faCheck} /></span>
-                {rule.label}
+                {preferenceNames[preference]}
               </label>
             {/each}
           </div>
         </fieldset>
-      </section>
+      {/if}
 
-      <section class="eu-card" aria-labelledby="throne-title">
-        <h2 class="eu-card-title" id="throne-title"><span class="eu-step">3</span><Icon icon={faCrown} /> The throne</h2>
-        <label class="eu-field">
-          <span class="eu-label">On the throne</span>
-          <select class="eu-select" value={tree.reigning ?? ''} onchange={(e) => commit(updateHouse(tree, { reigning: e.currentTarget.value }))}>
-            <option value="">Nobody</option>
-            {#each tree.people as p (p.id)}
-              {#if !isDead(p) || p.id === tree.reigning}
-                <option value={p.id}>{displayName(p)}</option>
-              {/if}
-            {/each}
-          </select>
-        </label>
-        <label class="eu-field">
-          <span class="eu-label">The line descends from</span>
-          <select class="eu-select" value={tree.founder ?? ''} onchange={(e) => commit(updateHouse(tree, { founder: e.currentTarget.value }))}>
-            <option value="">Worked out for you{tree.founder === undefined && succession.founder ? `: ${name(succession.founder)}` : ''}</option>
-            {#each tree.people as p (p.id)}
+      <!-- The two choices make one law: its name, in a line that is read out when it changes. -->
+      <p class="eu-help" aria-live="polite"><strong>{lawNames[tree.law]}.</strong> {lawHints[tree.law]} <a href="/guide/#{tree.law}">How it works</a></p>
+
+      <fieldset class="eu-options">
+        <legend class="eu-label">Left out of the line</legend>
+        <div class="eu-row">
+          {#each rules as rule (rule.key)}
+            <label class="eu-pill">
+              <input type="checkbox" checked={tree.exclude[rule.key]} onchange={(e) => setRule(rule.key, e.currentTarget.checked)} />
+              <span class="eu-check"><Icon icon={faCheck} /></span>
+              {rule.label}
+            </label>
+          {/each}
+        </div>
+      </fieldset>
+    </Section>
+
+    <Section title="The throne" icon={faCrown} step={3}>
+      <label class="eu-field">
+        <span class="eu-label">On the throne</span>
+        <select class="eu-select" value={tree.reigning ?? ''} onchange={(e) => commit(updateHouse(tree, { reigning: e.currentTarget.value }))}>
+          <option value="">Nobody</option>
+          {#each tree.people as p (p.id)}
+            {#if !isDead(p) || p.id === tree.reigning}
               <option value={p.id}>{displayName(p)}</option>
-            {/each}
-          </select>
-        </label>
-      </section>
-    </form>
+            {/if}
+          {/each}
+        </select>
+      </label>
+      <label class="eu-field">
+        <span class="eu-label">The line descends from</span>
+        <select class="eu-select" value={tree.founder ?? ''} onchange={(e) => commit(updateHouse(tree, { founder: e.currentTarget.value }))}>
+          <option value="">Worked out for you{tree.founder === undefined && succession.founder ? `: ${name(succession.founder)}` : ''}</option>
+          {#each tree.people as p (p.id)}
+            <option value={p.id}>{displayName(p)}</option>
+          {/each}
+        </select>
+      </label>
+    </Section>
 
-    <section class="eu-card" aria-labelledby="line-title">
-      <h2 class="eu-card-title" id="line-title"><Icon icon={faListOl} /> Line of succession <span class="eu-count">{succession.line.length}</span></h2>
+    <Section title="Line of succession" icon={faListOl} count={succession.line.length} id="line">
       {#if succession.line.length}
         <ol class="line">
           {#each succession.line as place (place.id)}
@@ -482,7 +468,7 @@
                 {#if tree.law !== 'elective'}<span class="eu-muted claim">{claimText(tree, place, index)}</span>{/if}
               </span>
               {#if tree.law === 'elective'}
-                <span class="eu-row moves">
+                <span class="moves">
                   <button type="button" class="eu-btn eu-btn--icon" aria-label="Move {name(place.id)} up" disabled={place.place === 1} onclick={() => commit(movePick(tree, place.id, -1))}><Icon icon={faArrowUp} /></button>
                   <button type="button" class="eu-btn eu-btn--icon" aria-label="Move {name(place.id)} down" disabled={place.place === succession.line.length} onclick={() => commit(movePick(tree, place.id, 1))}><Icon icon={faArrowDown} /></button>
                   <button type="button" class="eu-btn eu-btn--icon" aria-label="Take {name(place.id)} off the list" onclick={() => commit(removePick(tree, place.id))}><Icon icon={faXmark} /></button>
@@ -522,33 +508,30 @@
           {/each}
         </ul>
       {/if}
-    </section>
+    </Section>
 
-    <section class="eu-card" aria-labelledby="whatif-title">
-      <h2 class="eu-card-title" id="whatif-title"><Icon icon={faCodeBranch} /> What if…</h2>
+    <Section title="What if…" icon={faCodeBranch} id="whatif">
       {#if living.length}
-        <div class="whatif">
-          <label class="eu-field">
-            <span class="eu-label">Who</span>
-            <select class="eu-select" value={eventWho} onchange={(e) => (eventPerson = e.currentTarget.value)}>
-              {#each living as id (id)}
-                <option value={id}>{name(id)}</option>
-              {/each}
-            </select>
-          </label>
-          <label class="eu-field">
-            <span class="eu-label">Does what</span>
-            <select class="eu-select" bind:value={eventKind}>
-              {#each eventKinds as kind (kind)}
-                <option value={kind}>{eventNames[kind]}</option>
-              {/each}
-            </select>
-          </label>
-        </div>
+        <label class="eu-field">
+          <span class="eu-label">Who</span>
+          <select class="eu-select" value={eventWho} onchange={(e) => (eventPerson = e.currentTarget.value)}>
+            {#each living as id (id)}
+              <option value={id}>{name(id)}</option>
+            {/each}
+          </select>
+        </label>
+        <label class="eu-field">
+          <span class="eu-label">Does what</span>
+          <select class="eu-select" bind:value={eventKind}>
+            {#each eventKinds as kind (kind)}
+              <option value={kind}>{eventNames[kind]}</option>
+            {/each}
+          </select>
+        </label>
         {#if outcome}
-          <div class="result" aria-live="polite">
+          <div class="eu-card eu-card--outline" aria-live="polite">
             <p class="eu-kicker">Result</p>
-            <p class="headline">{outcome.headline}</p>
+            <p class="eu-lead">{outcome.headline}</p>
             {#each outcome.details as detail, i (i)}
               <p class="eu-muted">{detail}</p>
             {/each}
@@ -562,95 +545,65 @@
             {/if}
           </div>
           {#if outcome.crownPasses || outcome.moves.length}
-            <button type="button" class="eu-btn" data-click="bounce" onclick={() => outcome && commit(outcome.tree, outcome.headline)}><Line icon={lineChevronDoubleRight} /> Make it happen</button>
+            <div class="eu-row">
+              <button type="button" class="eu-btn" data-click="bounce" onclick={() => outcome && commit(outcome.tree, outcome.headline)}><Line icon={lineChevronDoubleRight} /> Make it happen</button>
+            </div>
           {/if}
         {/if}
       {:else}
         <p class="eu-muted">Nobody living is in the tree, so nothing can happen to anyone.</p>
       {/if}
-    </section>
-  </div>
-</div>
+    </Section>
+  {/snippet}
+
+  <!-- Two cards, as in Governmint: "Save & share" keeps the tree or passes it on; "Export"
+       hands the house over as text, in the formats other places take. -->
+  {#snippet after()}
+    <SaveShareCard
+      url={link}
+      title="{houseName}: {lawNames[tree.law].toLowerCase()}"
+      text="{summarise(tree, succession, index)} Made with {siteName}."
+      description={() => describeLine(tree, succession, index)}
+      markdown={() => toMarkdown(tree, fits ? link : undefined, succession, index)}
+      picture={() => svgToPicture(picture, { width: 1200, height: 630, background: palette.surface })}
+      shareHeading="Share {houseName}"
+      said={{ link: fits ? 'Link copied: the whole family is in it.' : 'Link copied, but this tree is too big to ride in it. Save the profile file as well.', description: 'The line of succession is copied, as text.' }}
+    >
+      <ProfileButtons profile={saved} onload={loaded} onerror={(errors) => toast(`That file isn’t a nation profile we can read${errors[0]?.message ? ` (${errors[0].message.replace(/\.$/, '')})` : ''}. Pick one that ends in .eurth.json.`)} />
+      <button type="button" class="eu-btn" data-click="bounce" onclick={() => gedcomInput?.click()}><Icon icon={faFileImport} /> Load GEDCOM</button>
+      <!-- Hidden: the button beside it opens the file picker. -->
+      <input bind:this={gedcomInput} hidden type="file" accept=".ged,.gedcom,text/plain" onchange={(e) => loadGedcom(e.currentTarget)} />
+      {#snippet note()}
+        {#if fits}
+          The link holds the whole tree, so it brings this family back exactly. The profile file holds it too, and carries your nation from one Eurth tool to the next. Nothing is kept in
+          this browser.
+        {:else}
+          <strong class="caution"><Line icon={lineAlert} /> This tree is too big for a link.</strong> Save the profile file to keep it: that file brings it back for editing. Nothing is kept
+          in this browser.
+        {/if}
+      {/snippet}
+    </SaveShareCard>
+    <ExportCard name={slug} {formats} />
+  {/snippet}
+</MakerLayout>
 
 <style>
-  .maker {
-    display: grid;
-    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
-    gap: var(--space-6);
-    align-items: start;
-  }
-
-  .stage,
-  .side,
-  .steps {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    min-width: 0;
-  }
-
-  h3 {
-    font: var(--type-heading);
-  }
-
-  .zoom {
-    align-items: end;
-  }
-
-  .zoom-field {
-    flex: 1 1 200px;
-    max-width: 360px;
-  }
-
-  .size {
-    flex: 0 1 260px;
-  }
-
-  .downloads {
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--line);
-  }
-
-  .options {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    border: 0;
-    min-width: 0;
-  }
-
-  .laws {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .law {
-    justify-content: flex-start;
-  }
-
+  /* Only what this tool alone has. Where things sit is MakerLayout's business, not this file's. */
   .notes,
   .line,
   .out {
-    display: flex;
-    flex-direction: column;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .notes {
-    gap: var(--space-2);
-  }
-
   .notes li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     gap: var(--space-2);
     color: var(--ink-muted);
+  }
+
+  .notes li + li {
+    margin-top: var(--space-2);
   }
 
   .notes .problem,
@@ -658,12 +611,7 @@
     color: var(--caution-text);
   }
 
-  .caution {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
+  /* The line of succession: a place, a name, and how the claim arises. */
   .line li {
     display: flex;
     align-items: center;
@@ -705,32 +653,8 @@
   }
 
   .moves {
-    flex-wrap: nowrap;
-    gap: var(--space-1);
-  }
-
-  .whatif {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: var(--space-3);
-  }
-
-  .result {
     display: flex;
-    flex-direction: column;
     gap: var(--space-1);
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-  }
-
-  .result p {
-    margin: 0;
-  }
-
-  .headline {
-    font: var(--type-lead);
   }
 
   /* A name that selects that person: a link in looks, a button in fact. */
@@ -746,11 +670,5 @@
     text-align: left;
     text-decoration: underline;
     cursor: pointer;
-  }
-
-  @media (max-width: 900px) {
-    .maker {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 </style>

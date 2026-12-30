@@ -114,10 +114,11 @@
 </script>
 
 {#if person}
-  <section class="eu-card editor" aria-labelledby="editor-title">
-    <div class="eu-row top">
+  <!-- A card of the suite's, by hand: Section has no way to be closed, and this one must be. -->
+  <section class="eu-card eu-card--outline" id="editor" aria-labelledby="editor-title">
+    <div class="eu-row">
       <h2 class="eu-card-title" id="editor-title"><Icon icon={faUserPen} /> {name}</h2>
-      <button type="button" class="eu-btn eu-btn--icon close" aria-label="Close the editor" data-tip="Close" onclick={onclose}><Icon icon={faXmark} /></button>
+      <button type="button" class="eu-btn eu-btn--icon" aria-label="Close the editor" data-tip="Close" onclick={onclose}><Icon icon={faXmark} /></button>
     </div>
 
     <div class="fields">
@@ -165,14 +166,16 @@
         />
         {#if errors.died}<span class="eu-error" id="died-error">{errors.died}</span>{/if}
       </label>
-      <div class="eu-field ticks">
-        <span class="eu-label">Alive?</span>
-        <label class="eu-pill">
-          <input type="checkbox" checked={isDead(person)} disabled={person.died !== undefined} onchange={(e) => set({ dead: e.currentTarget.checked })} />
-          <span class="eu-check"><Icon icon={faCheck} /></span>
-          Has died
-        </label>
-      </div>
+      <fieldset class="eu-options">
+        <legend class="eu-label">Alive?</legend>
+        <div class="eu-row">
+          <label class="eu-pill">
+            <input type="checkbox" checked={isDead(person)} disabled={person.died !== undefined} onchange={(e) => set({ dead: e.currentTarget.checked })} />
+            <span class="eu-check"><Icon icon={faCheck} /></span>
+            Has died
+          </label>
+        </div>
+      </fieldset>
 
       <label class="eu-field">
         <span class="eu-label">Reigned from</span>
@@ -218,7 +221,7 @@
       </label>
     </div>
 
-    <fieldset class="group">
+    <fieldset class="eu-options">
       <legend class="eu-label">The succession</legend>
       <div class="eu-row">
         {#if hasParents}
@@ -239,7 +242,7 @@
           Abdicated
         </label>
       </div>
-      <label class="eu-field renounce">
+      <label class="eu-field">
         <span class="eu-label">Renounced their place</span>
         <select class="eu-select" value={person.renounced ?? ''} onchange={(e) => set({ renounced: (e.currentTarget.value || undefined) as Person['renounced'] })}>
           <option value="">No</option>
@@ -249,14 +252,14 @@
       </label>
     </fieldset>
 
-    <fieldset class="group">
+    <fieldset class="eu-options">
       <legend class="eu-label">Marriages</legend>
       {#each unions as u (u.id)}
         {@const partner = index.person.get(index.partner(u, id))}
-        <div class="marriage">
-          <p class="who">
-            To <button type="button" class="link" onclick={() => onselect(partner?.id)}>{displayName(partner)}</button>
-          </p>
+        <p>
+          To <button type="button" class="link" onclick={() => onselect(partner?.id)}>{displayName(partner)}</button>
+        </p>
+        <div class="fields">
           <label class="eu-field">
             <span class="eu-label">Married</span>
             <input
@@ -281,6 +284,8 @@
             />
             {#if errors[`${u.id}-ended`]}<span class="eu-error" id="{u.id}-ended-error">{errors[`${u.id}-ended`]}</span>{/if}
           </label>
+        </div>
+        <div class="eu-row">
           <label class="eu-pill">
             <input type="checkbox" checked={u.out === true} onchange={(e) => commit(updateUnion(tree, u.id, { out: e.currentTarget.checked }))} />
             <span class="eu-check"><Icon icon={faCheck} /></span>
@@ -291,12 +296,12 @@
           </button>
         </div>
       {:else}
-        <p class="eu-muted none">None recorded.</p>
+        <p class="eu-muted">None recorded.</p>
       {/each}
       <div class="eu-row">
         <button type="button" class="eu-btn" data-click="bounce" onclick={spouse}><Icon icon={faRing} /> Add a spouse</button>
         {#if others.length}
-          <label class="eu-field marry">
+          <label class="eu-field">
             <span class="eu-label">Or marry someone in the tree</span>
             <select class="eu-select" bind:value={marryTo} onchange={wed}>
               <option value="">Choose…</option>
@@ -331,7 +336,7 @@
     </label>
     {#if person.link}
       <!-- A link someone typed: https only (cleanLink saw to that), opened in a new tab, and marked as coming from here. -->
-      <p class="out"><a href={ref(person.link, host)} target="_blank" rel="noopener">Open {name}’s page <span class="eu-visually-hidden">(opens in a new tab)</span></a></p>
+      <p><a href={ref(person.link, host)} target="_blank" rel="noopener">Open {name}’s page <span class="eu-visually-hidden">(opens in a new tab)</span></a></p>
     {/if}
 
     <div class="eu-row">
@@ -349,59 +354,13 @@
 {/if}
 
 <style>
-  .editor {
-    gap: var(--space-4);
-    border: 1px solid var(--line-strong);
-  }
-
-  .top {
-    justify-content: space-between;
-  }
-
+  /* The one piece of arrangement left here: several short fields side by side in a card, as many
+     as fit. The suite has no class for it yet (see roadmap.md); when it has, this rule goes. */
   .fields {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     gap: var(--space-4);
     align-items: start;
-  }
-
-  .ticks {
-    align-items: flex-start;
-  }
-
-  .group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    margin: 0;
-    padding: 0;
-    border: 0;
-    min-width: 0;
-  }
-
-  .renounce,
-  .marry {
-    max-width: 420px;
-    flex: 1 1 260px;
-  }
-
-  .marriage {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: var(--space-3);
-    align-items: end;
-    padding-bottom: var(--space-3);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .who {
-    grid-column: 1 / -1;
-    margin: 0;
-  }
-
-  .none,
-  .out {
-    margin: 0;
   }
 
   /* A name inside a sentence that selects that person: a link in looks, a button in fact. */
